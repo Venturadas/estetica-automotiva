@@ -206,6 +206,9 @@ def montar(c, desenho):
     for nome, (m, material) in d["extras"](L).items():
         pecas[nome] = (m, material, ())
     pecas.update(interior(c, L, d))
+    # O forro das portas não pode entrar na caixa de roda: com o carro baixo, taparia a roda
+    malha, material, niveis = pecas["interior"]
+    pecas["interior"] = (malha - arcos, material, niveis)
     return L.f, pecas
 
 
