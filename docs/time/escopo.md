@@ -39,9 +39,7 @@ Textos curtos, em português do dia a dia, na voz da oficina ("a gente").
 ## Telas (cada uma é uma `.tela`, como na marcenaria)
 
 1. **Início** `#inicio`: vídeo do reel em tela cheia (100svh), atrás do texto, mudo, em loop, `playsinline`.
-2. **Garagem** `#garagem`: no topo, a pessoa escolhe entre **Foto do meu carro** (simulador de reparo, cor e insulfilm em
-   cima da foto, sem IA e sem enviar nada) e **Carro 3D** (ver abaixo). O antes e depois da foto vai para o orçamento; as
-   escolhas do 3D, não: foi pedido do dono.
+2. **Garagem 3D** `#garagem`: ver abaixo. O que a pessoa escolhe aqui não vai para o orçamento: foi pedido do dono.
 3. **Serviços** `#servicos`: o que a oficina faz, com as fotos reais, cada serviço com atalho para vê-lo na garagem.
 4. **Sobre** `#sobre`: reservada, com o mesmo convite da marcenaria para contar a história; foto do dono; fotos do
    ambiente (fachada e segundo pátio já existem); mapa do Google em Rua Acre, 21 com botões para traçar rota.

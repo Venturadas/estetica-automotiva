@@ -4,20 +4,11 @@
       conversa, e a da oficina já está no topo porque a mensagem acabou de sair. */
 import { criar } from "./dom.js";
 
-/* Nome do arquivo que o simulador da garagem cria (js/foto/foto.js) */
-const MONTAGEM = "antes-e-depois.jpg";
-
 export const criarLinkDoPedido = (endereco, texto) =>
   criar("a", { classe: "botao botao--contorno", href: endereco, target: "_blank", rel: "noopener", texto });
 
 /* Computador quase nunca compartilha arquivos; celular, quase sempre */
 const levaImagens = (files) => Boolean(navigator.canShare?.({ files }));
-
-function baixar(arquivo) {
-  const endereco = URL.createObjectURL(arquivo);
-  criar("a", { href: endereco, download: arquivo.name }).click();
-  setTimeout(() => URL.revokeObjectURL(endereco), 10000); // dá tempo de o navegador ler o arquivo
-}
 
 /** Passo 2. arquivos: as imagens do pedido. Devolve os elementos para pôr na tela. */
 export function criarPassoDasFotos(arquivos) {
@@ -39,9 +30,5 @@ export function criarPassoDasFotos(arquivos) {
   }
 
   recado.textContent = "Este navegador não manda fotos direto. Anexe as fotos na conversa do WhatsApp.";
-  const montagem = arquivos.find((a) => a.name === MONTAGEM); // esta a pessoa ainda não tem no aparelho
-  if (!montagem) return [recado];
-  const botao = criar("button", { classe: "botao botao--contorno", type: "button", texto: "Baixar o antes e depois" });
-  botao.addEventListener("click", () => baixar(montagem));
-  return [recado, botao];
+  return [recado];
 }

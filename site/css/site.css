@@ -103,15 +103,16 @@ html { overflow-y: scroll; } /* barra de rolagem sempre presente: trocar de tela
 .inicio__fundo video { opacity: 0; transition: opacity 0.5s; }
 .inicio__fundo.com-video video { opacity: 1; }
 /* Véu de cima: garante a leitura do letreiro e do menu em qualquer quadro */
-.inicio__fundo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(20 22 43 / 0.82), rgb(20 22 43 / 0.7) var(--topo), rgb(20 22 43 / 0.12) calc(var(--topo) + 7rem)); }
+.inicio__fundo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(20 22 43 / 0.7), rgb(20 22 43 / 0.55) var(--topo), transparent calc(var(--topo) + 4rem)); }
 
 .inicio__texto { position: relative; padding: 0 var(--margem) clamp(1.1rem, 3svh, 2.5rem); }
-/* Véu de baixo: nasce junto com o texto, então cobre exatamente o que precisa. Com 74% de
-   marinho, letra branca passa de 7:1 mesmo sobre um quadro todo branco. */
+/* Véu de baixo: nasce junto com o texto. É leve atrás do título, que é grande e lê bem, para o
+   vídeo aparecer; e mais forte embaixo, onde a letra é pequena. A sombra ajuda nos quadros claros. */
 .inicio__texto::before {
-  content: ""; position: absolute; inset: -9rem 0 0; z-index: -1;
-  background: linear-gradient(to top, rgb(20 22 43 / 0.94), rgb(20 22 43 / 0.74) calc(100% - 9rem), transparent);
+  content: ""; position: absolute; inset: -6rem 0 0; z-index: -1;
+  background: linear-gradient(to top, rgb(20 22 43 / 0.76), rgb(20 22 43 / 0.54) 45%, rgb(20 22 43 / 0.42) calc(100% - 7rem), transparent);
 }
+.inicio h1, .inicio__pe p { text-shadow: 0 0 1.2rem rgb(20 22 43 / 0.55), 0 1px 3px rgb(20 22 43 / 0.6); }
 .inicio h1 { font-size: min(11.2vw, 18svh); font-weight: 850; line-height: 0.96; text-wrap: nowrap; }
 
 /* "amassado" levou uma batida: as letras do meio afundam e se apertam, e a frase de baixo

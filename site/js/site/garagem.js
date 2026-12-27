@@ -4,7 +4,6 @@
 import { ACABAMENTOS, ALTURAS, AROS, CARROS, CORES, CORES_RODA, ESTADO_INICIAL, PELICULAS, PELICULAS_FRENTE, PNEUS, REPAROS, RODAS } from "./catalogo.js";
 import * as amostra from "./amostras.js";
 import { criar, porId } from "./dom.js";
-import { abrirSimulador } from "./simulador.js";
 import { fimDaTroca, irPara, telaAberta } from "./telas.js";
 
 const LEI = "Para-brisa e portas da frente: a lei exige pelo menos 70% de luz.";
@@ -49,7 +48,6 @@ const botaoDentro = porId("garagem-dentro"), botaoLuz = porId("garagem-luz"), te
 
 const estado = { ...ESTADO_INICIAL };
 let categoria = CATEGORIAS[0], grupo = categoria.grupos[0];
-let modo = "3d"; // "3d" ou "foto"
 let cena = null, carregando = false, tentativas = 0;
 
 /* Muda o estado e avisa o 3D. Antes de o 3D chegar, a escolha fica guardada. */
@@ -142,7 +140,7 @@ function abrirCategoria(nova, focar = false) {
    Os lados trocam a categoria. Vale na tela inteira, como no jogo. */
 function usarSetas(evento) {
   const passo = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[evento.key];
-  if (!passo || telaAberta() !== "garagem" || modo !== "3d" || evento.ctrlKey || evento.metaKey || evento.altKey) return;
+  if (!passo || telaAberta() !== "garagem" || evento.ctrlKey || evento.metaKey || evento.altKey) return;
   evento.preventDefault();
   const volta = (lista, item) => lista[(lista.indexOf(item) + passo + lista.length) % lista.length];
   if (evento.key === "ArrowLeft" || evento.key === "ArrowRight") {
@@ -217,21 +215,8 @@ function tentarDeNovo() {
 
 /* --- Entrada -------------------------------------------------------------------- */
 
-/* Troca entre o carro 3D e a foto do carro da pessoa. O 3D escondido para de desenhar sozinho. */
-function mostrarModo(novo) {
-  modo = novo;
-  for (const botao of porId("garagem-modos").children) botao.setAttribute("aria-pressed", String(botao.dataset.modo === modo));
-  palco.hidden = porId("garagem-painel").hidden = modo === "foto";
-  if (modo === "foto") abrirSimulador();
-  porId("simulador-palco").hidden = modo !== "foto";
-  porId("simulador-painel").hidden = modo !== "foto" || !porId("simulador-palco").classList.contains("com-foto");
-}
-
-/** Abre a tela no simulador de foto ("foto") ou no 3D, já numa categoria e com alguma escolha
-    feita (usado pela tela Serviços) */
+/** Abre a tela já numa categoria, com alguma escolha feita (usado pela tela Serviços) */
 export function abrirNaGaragem(id, mudancas = {}) {
-  mostrarModo(id === "foto" ? "foto" : "3d");
-  if (id === "foto") { irPara("garagem"); return; }
   aplicar(mudancas);
   abrirCategoria(CATEGORIAS.find((c) => c.id === id) ?? CATEGORIAS[0]);
   irPara("garagem");
@@ -249,7 +234,6 @@ export function ligarGaragem() {
 
   document.addEventListener("keydown", usarSetas);
   tentar.addEventListener("click", tentarDeNovo);
-  porId("garagem-modos").addEventListener("click", ({ target }) => target.dataset.modo && mostrarModo(target.dataset.modo));
   botaoDentro.addEventListener("click", () => mostrarDentro(!estado.dentro));
   botaoLuz.addEventListener("click", () => {
     aplicar({ noite: !estado.noite });
