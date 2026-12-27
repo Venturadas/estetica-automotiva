@@ -1,10 +1,9 @@
 /* Pedido de orçamento: confere o formulário, junta tudo num texto e abre o WhatsApp. */
-import { carroMontado } from "./carro-montado.js";
 import { criar, porId } from "./dom.js";
 import { criarLinkDoPedido, criarPassoDasFotos } from "./envio.js";
 import { linkWhatsapp, milhar } from "./formato.js";
-import { ligarFotos } from "./fotos.js";
-import { carroEscolhido, ligarVeiculos, sugerirVeiculos } from "./veiculos.js";
+import { fotosEscolhidas, ligarFotos } from "./fotos.js";
+import { carroEscolhido, ligarVeiculos } from "./veiculos.js";
 
 const formulario = porId("formulario");
 const servicos = [...formulario.elements.servico];
@@ -14,7 +13,6 @@ function montarMensagem(fotos) {
   const campo = (nome) => String(dados.get(nome) ?? "").trim();
   const linha = (rotulo, valor) => valor && `${rotulo}: ${valor}`;
   const mexido = campo("mexido") === "Sim" && campo("feito") ? `Sim. ${campo("feito")}` : campo("mexido");
-  const montado = carroMontado();
   return [
     `Olá! Meu nome é ${campo("nome")} e quero um orçamento.`,
     [
@@ -26,7 +24,6 @@ function montarMensagem(fotos) {
       linha("Pagamento", campo("pagamento")),
       linha("Observações", campo("observacoes")),
     ].filter(Boolean).join("\n"),
-    montado && ["*Montei assim no 3D do site*", ...montado.linhas.map(([rotulo, valor]) => `- ${rotulo}: ${valor}`)].join("\n"),
     fotos && (fotos === 1 ? "Já mando uma foto." : `Já mando ${fotos} fotos.`),
   ].filter(Boolean).join("\n\n");
 }
@@ -74,22 +71,9 @@ function ligarCampos(conferidos) {
   servicos.forEach((s) => s.addEventListener("change", () => porId("erro-servicos").hidden || conferirServicos()));
 }
 
-/* Qual serviço cada escolha da garagem pede */
-const SERVICO_DE = { cor: "Pintura", acabamento: "Pintura", pelicula: "Insulfilm", peliculaFrente: "Insulfilm" };
-
-/** Leva a garagem para o formulário: sugere o modelo do carro e marca os serviços.
-    mexidos: os campos que a pessoa mudou. Só marca, nunca desmarca o que ela já escolheu. */
-export function aproveitarEscolhas(tipo, mexidos) {
-  sugerirVeiculos(tipo);
-  for (const servico of servicos) {
-    if ([...mexidos].some((campo) => SERVICO_DE[campo] === servico.value)) servico.checked = true;
-  }
-  if (servicos.some((s) => s.checked)) porId("erro-servicos").hidden = true;
-}
-
 export function ligarOrcamento(oficina) {
   const retorno = porId("retorno");
-  const lerFotos = ligarFotos();
+  ligarFotos();
   const conferidos = [...formulario.querySelectorAll("[required], #f-ano")];
   ligarCampos(conferidos);
   ligarVeiculos();
@@ -105,11 +89,10 @@ export function ligarOrcamento(oficina) {
       return;
     }
 
-    const print = carroMontado()?.print;
-    const arquivos = [print, ...lerFotos()].filter(Boolean);
+    const arquivos = fotosEscolhidas();
     const link = criarLinkDoPedido(linkWhatsapp(oficina.whatsapp, montarMensagem(arquivos.length)), "Abrir a conversa");
     // O link fica na tela porque alguns navegadores bloqueiam a janela nova
-    retorno.replaceChildren(criar("p", { texto: "Mensagem pronta. Se o WhatsApp não abriu, use o botão." }), link, ...criarPassoDasFotos(arquivos, print));
+    retorno.replaceChildren(criar("p", { texto: "Mensagem pronta. Se o WhatsApp não abriu, use o botão." }), link, ...criarPassoDasFotos(arquivos));
     link.click();
   });
   // O botão nasce desligado no HTML: um envio antes desta linha mandaria os dados pela URL

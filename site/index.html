@@ -10,13 +10,14 @@
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Expresso Car">
   <meta property="og:title" content="Expresso Car: funilaria e pintura em Praia Grande">
-  <meta property="og:description" content="Monte seu carro em 3D: cor, insulfilm, rodas e altura. Depois peça o orçamento pelo WhatsApp.">
+  <meta property="og:description" content="Simule o reparo numa foto do seu carro ou monte um em 3D. Depois peça o orçamento pelo WhatsApp.">
   <meta property="og:image" content="https://estetica-automotiva-ashen.vercel.app/imagens/compartilhar.jpg">
   <link rel="icon" href="imagens/icone.svg" type="image/svg+xml">
   <link rel="preload" href="fontes/saira.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/site.css">
   <link rel="stylesheet" href="css/garagem.css">
+  <link rel="stylesheet" href="css/simulador.css">
   <script defer src="js/site/aviso-arquivo.js"></script>
   <script type="module" src="js/site/inicio.js"></script>
 </head>
@@ -70,9 +71,62 @@
       </div>
     </section>
 
-    <!-- 2. GARAGEM 3D: menu no estilo das oficinas de GTA (js/site/garagem.js).
-         As opções vêm de js/site/catalogo.js; o carro, de js/cena3d/garagem.js. -->
+    <!-- 2. GARAGEM: dois jeitos de ver a mudança, escolhidos nos botões do topo.
+         Carro 3D: menu no estilo das oficinas de GTA (js/site/garagem.js e js/cena3d/).
+         Foto do meu carro: simulador em cima da foto da pessoa (js/site/simulador.js e js/foto/). -->
     <section class="tela garagem" id="garagem" aria-labelledby="titulo-garagem">
+      <h2 class="so-leitor" id="titulo-garagem">Garagem: simule as mudanças no carro</h2>
+      <div class="garagem__modos" id="garagem-modos" role="group" aria-label="Como simular">
+        <button type="button" data-modo="foto" aria-pressed="false">Foto do meu carro</button>
+        <button type="button" data-modo="3d" aria-pressed="true">Carro 3D</button>
+      </div>
+
+      <div class="garagem__palco simulador" id="simulador-palco" hidden>
+        <canvas id="simulador-canvas" role="img" aria-label="Foto do seu carro com as mudanças" hidden></canvas>
+        <div class="garagem__area" id="simulador-area"></div>
+        <div class="simulador__inicio" id="simulador-inicio">
+          <h3>Simule o reparo no seu carro</h3>
+          <p>Tire uma foto, passe o dedo no risco ou no amassado e veja como fica. Dá para trocar a cor e pôr insulfilm.</p>
+          <div class="simulador__fontes">
+            <label class="botao simulador__camera">Tirar foto<input class="so-leitor" type="file" accept="image/*" capture="environment"></label>
+            <label class="botao botao--contorno">Escolher foto<input class="so-leitor" type="file" accept="image/*"></label>
+          </div>
+          <p class="simulador__privado">A foto não sai do seu aparelho.</p>
+          <button class="simulador__exemplo" id="simulador-exemplo" type="button">
+            <img src="imagens/simulador-exemplo.webp" width="900" height="505" loading="lazy" alt="">
+            <span>Testar com esta foto</span>
+          </button>
+        </div>
+        <p class="garagem__dica" id="simulador-recado" role="status" hidden></p>
+        <input class="simulador__comparar" id="simulador-divisa" type="range" min="0" max="100" value="50" aria-label="Quanto da foto mostra o antes" hidden>
+        <div class="garagem__botoes" id="simulador-botoes" hidden>
+          <button type="button" id="simulador-comparar" aria-pressed="false">Comparar</button>
+        </div>
+      </div>
+      <div class="garagem__painel" id="simulador-painel" hidden>
+        <div class="garagem__faixa">
+          <a class="letreiro" href="#inicio" aria-label="Expresso Car, voltar ao início">
+            <svg viewBox="0 0 200 40" aria-hidden="true"><path d="M3 37C26 21 47 17 67 15C89 2 121 0 141 13C166 15 187 20 197 33"/></svg>
+            <span>EXPRESSO <b>CAR</b></span>
+          </a>
+        </div>
+        <div class="garagem__abas" id="simulador-abas" role="tablist" aria-label="O que simular"></div>
+        <div class="garagem__menu" id="simulador-menu" role="tabpanel">
+          <div class="garagem__linha">
+            <p class="garagem__nome" id="simulador-nome"></p>
+            <div class="garagem__grupos" id="simulador-modo" role="group" aria-label="Ferramenta">
+              <button type="button" aria-pressed="true">Marcar</button>
+              <button type="button" aria-pressed="false">Apagar</button>
+            </div>
+            <button class="simulador__texto" id="simulador-trocar" type="button">Outra foto</button>
+            <button class="simulador__texto" id="simulador-desfazer" type="button" disabled>Desfazer</button>
+          </div>
+          <div class="garagem__opcoes" id="simulador-opcoes" role="group" aria-labelledby="simulador-nome"></div>
+          <p class="garagem__descricao" id="simulador-dica" aria-live="polite"></p>
+        </div>
+        <button class="botao garagem__pedir" id="simulador-levar" type="button" disabled>Levar para o orçamento</button>
+      </div>
+
       <div class="garagem__palco" id="garagem-palco">
         <canvas id="garagem-canvas" aria-hidden="true"></canvas>
         <!-- O 3D lê o retângulo desta caixa para centralizar o carro no espaço livre -->
@@ -89,9 +143,8 @@
         </div>
       </div>
 
-      <div class="garagem__painel">
+      <div class="garagem__painel" id="garagem-painel">
         <div class="garagem__faixa">
-          <h2 class="so-leitor" id="titulo-garagem">Garagem 3D: monte seu carro</h2>
           <a class="letreiro" href="#inicio" aria-label="Expresso Car, voltar ao início">
             <svg viewBox="0 0 200 40" aria-hidden="true"><path d="M3 37C26 21 47 17 67 15C89 2 121 0 141 13C166 15 187 20 197 33"/></svg>
             <span>EXPRESSO <b>CAR</b></span>
@@ -107,7 +160,7 @@
           <div class="garagem__opcoes" id="garagem-opcoes" role="radiogroup" aria-labelledby="garagem-nome"></div>
           <p class="garagem__descricao" id="garagem-descricao" aria-live="polite"></p>
         </div>
-        <button class="botao garagem__pedir" id="garagem-pedir" type="button">Quero meu carro assim</button>
+        <a class="botao garagem__pedir" href="#orcamento">Pedir orçamento</a>
         <p class="garagem__teclas" aria-hidden="true">Setas do teclado: cima e baixo escolhem, lados trocam a parte.</p>
       </div>
     </section>
@@ -125,7 +178,7 @@
         <article class="servico servico--funilaria">
           <h3>Funilaria</h3>
           <p>A gente desamassa, solda e alinha a lataria antes de a tinta chegar perto.</p>
-          <a href="#garagem" data-garagem="reparo">Ver o antes e depois no 3D</a>
+          <a href="#garagem" data-garagem="foto">Simular na foto do meu carro</a>
         </article>
         <article class="servico servico--martelinho">
           <h3>Martelinho de ouro</h3>
@@ -230,12 +283,6 @@
       <div class="orcamento__texto">
         <h2 id="titulo-orcamento">Peça seu orçamento</h2>
         <p>Só marca, modelo, serviço e nome são obrigatórios. O pedido vai pronto para o nosso WhatsApp.</p>
-        <!-- Cartão do carro montado na garagem (js/site/carro-montado.js) -->
-        <div class="montado" id="montado" hidden></div>
-        <div class="convite" id="sem-montado">
-          <p>Quer mostrar como imagina? Monte o carro no 3D e a imagem vai junto no pedido.</p>
-          <a class="botao botao--contorno" href="#garagem">Montar meu carro</a>
-        </div>
         <div class="orcamento__direto">
           <a data-marca="whatsapp" target="_blank" rel="noopener" href="https://wa.me/5513997475360">Chamar no WhatsApp</a>
           <a data-marca="instagram" target="_blank" rel="noopener" href="https://www.instagram.com/expressocar_funilaria/">@expressocar_funilaria</a>
@@ -246,8 +293,6 @@
         <fieldset class="ficha__parte">
           <legend>O carro</legend>
           <p class="campo campo--todo campo__aviso" id="aviso-veiculos" role="status" hidden></p>
-          <!-- Aparece quando a pessoa vem da garagem 3D (js/site/veiculos.js) -->
-          <div class="campo campo--todo sugestoes" id="sugestoes" hidden></div>
           <div class="campo">
             <label for="f-marca">Marca</label>
             <select id="f-marca" name="marca" required aria-describedby="erro-marca"><option value="">Carregando…</option></select>

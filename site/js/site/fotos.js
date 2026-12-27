@@ -21,30 +21,39 @@ async function reduzir(arquivo, numero) {
   }
 }
 
-/** Liga o campo de fotos e devolve uma função que entrega as fotos escolhidas. */
+const campo = porId("f-fotos"), lista = porId("fotos"), aviso = porId("aviso-fotos");
+const fotos = new Map(); // item da lista → arquivo pronto para enviar
+let contador = 0;
+
+export const fotosEscolhidas = () => [...fotos.values()];
+
+function tirar(item) {
+  URL.revokeObjectURL(item.querySelector("img").src);
+  fotos.delete(item);
+  item.remove();
+  aviso.textContent = "";
+}
+
+function mostrar(arquivo) {
+  const botao = criar("button", { type: "button", texto: "×" });
+  botao.setAttribute("aria-label", `Remover ${arquivo.name}`);
+  const item = criar("li", { filhos: [criar("img", { src: URL.createObjectURL(arquivo), alt: arquivo.name }), botao] });
+  botao.addEventListener("click", () => { tirar(item); campo.focus(); });
+  fotos.set(item, arquivo);
+  lista.append(item);
+}
+
+/** Põe no pedido uma imagem criada pelo site (o antes e depois do simulador).
+    Outra com o mesmo nome é trocada. Devolve false quando a lista já está cheia. */
+export function juntarFoto(arquivo) {
+  for (const [item, { name }] of fotos) if (name === arquivo.name) tirar(item);
+  if (fotos.size >= LIMITE) { aviso.textContent = `O limite é de ${LIMITE} fotos. Remova uma para levar a simulação.`; return false; }
+  mostrar(arquivo);
+  aviso.textContent = "O antes e depois da garagem já está aqui.";
+  return true;
+}
+
 export function ligarFotos() {
-  const campo = porId("f-fotos");
-  const lista = porId("fotos");
-  const aviso = porId("aviso-fotos");
-  const fotos = new Map(); // item da lista → arquivo pronto para enviar
-  let contador = 0;
-
-  function mostrar(arquivo) {
-    const endereco = URL.createObjectURL(arquivo);
-    const tirar = criar("button", { type: "button", texto: "×" });
-    tirar.setAttribute("aria-label", `Remover ${arquivo.name}`);
-    const item = criar("li", { filhos: [criar("img", { src: endereco, alt: arquivo.name }), tirar] });
-    tirar.addEventListener("click", () => {
-      URL.revokeObjectURL(endereco);
-      fotos.delete(item);
-      item.remove();
-      aviso.textContent = "";
-      campo.focus();
-    });
-    fotos.set(item, arquivo);
-    lista.append(item);
-  }
-
   campo.addEventListener("change", async () => {
     const escolhidas = [...campo.files];
     campo.value = ""; // permite escolher a mesma foto de novo depois de remover
@@ -59,6 +68,4 @@ export function ligarFotos() {
       falhas && "Uma ou mais fotos não abriram neste aparelho.",
     ].filter(Boolean).join(" ");
   });
-
-  return () => [...fotos.values()];
 }

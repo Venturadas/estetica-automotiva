@@ -6,14 +6,12 @@
    acrescentar uma linha em CORES.
    ========================================================================== */
 
-/* parecidos: carros reais daquele tipo. No orçamento viram botões que preenchem marca e
-   modelo, por isso precisam estar escritos igual a conteudo/veiculos.json. */
 export const CARROS = [
-  { valor: "hatch", nome: "Hatch", detalhe: "Como Onix, HB20 e Polo", parecidos: [["Chevrolet", "Onix"], ["Hyundai", "HB20"], ["Volkswagen", "Polo"], ["Fiat", "Argo"], ["Volkswagen", "Gol"], ["Ford", "Fiesta"]] },
-  { valor: "seda", nome: "Sedã", detalhe: "Como Corolla, Civic e Onix Plus", parecidos: [["Toyota", "Corolla"], ["Honda", "Civic"], ["Chevrolet", "Onix Plus"], ["Hyundai", "HB20S"], ["Volkswagen", "Virtus"], ["Volkswagen", "Voyage"]] },
-  { valor: "suv", nome: "SUV", detalhe: "Como T-Cross, Creta e Compass", parecidos: [["Volkswagen", "T-Cross"], ["Hyundai", "Creta"], ["Chevrolet", "Tracker"], ["Jeep", "Compass"], ["Jeep", "Renegade"], ["Honda", "HR-V"]] },
-  { valor: "picape", nome: "Picape", detalhe: "Como Strada, Saveiro e Toro", parecidos: [["Fiat", "Strada"], ["Volkswagen", "Saveiro"], ["Fiat", "Toro"], ["Chevrolet", "Montana"], ["Toyota", "Hilux"], ["Chevrolet", "S10"]] },
-  { valor: "popular", nome: "Compacto", detalhe: "Como Mobi, Kwid e Uno", parecidos: [["Fiat", "Mobi"], ["Renault", "Kwid"], ["Fiat", "Uno"], ["Volkswagen", "Up!"], ["Ford", "Ka"], ["Chevrolet", "Celta"]] },
+  { valor: "hatch", nome: "Hatch", detalhe: "Como Onix, HB20 e Polo" },
+  { valor: "seda", nome: "Sedã", detalhe: "Como Corolla, Civic e Onix Plus" },
+  { valor: "suv", nome: "SUV", detalhe: "Como T-Cross, Creta e Compass" },
+  { valor: "picape", nome: "Picape", detalhe: "Como Strada, Saveiro e Toro" },
+  { valor: "popular", nome: "Compacto", detalhe: "Como Mobi, Kwid e Uno" },
 ];
 
 export const CORES = [

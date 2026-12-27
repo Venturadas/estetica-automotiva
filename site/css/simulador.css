@@ -1,0 +1,89 @@
+/* ==========================================================================
+   SIMULADOR DE REPARO: a segunda opção da garagem, em cima da foto do carro da pessoa.
+   O menu usa as mesmas peças do 3D (garagem.css); aqui entra só o que é da foto.
+   ========================================================================== */
+
+/* --- Escolha do topo: foto do meu carro ou carro 3D ------------------------------------ */
+
+.garagem__modos {
+  position: absolute; z-index: 2; left: 0.75rem; right: 0.75rem; top: calc(var(--topo) + 0.35rem);
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: var(--raio); background: var(--marinho);
+}
+.garagem__modos button { min-height: 44px; padding: 0 0.6rem; border: 0; border-radius: 2px; background: none; color: var(--neblina); font-weight: 650; line-height: 1.15; }
+.garagem__modos button:hover { color: var(--branco); }
+.garagem__modos [aria-pressed="true"], .garagem__modos [aria-pressed="true"]:hover { background: var(--crepe), var(--fita); color: var(--marinho); font-weight: 750; }
+
+/* O carro, a foto e os botões do 3D começam embaixo dessa escolha */
+.garagem { --modos: 3.6rem; }
+#garagem-botoes { top: calc(var(--topo) + var(--modos) + 0.4rem); grid-auto-flow: column; }
+.garagem__area, .garagem__espera { top: calc(var(--topo) + var(--modos)); }
+
+/* --- Antes de escolher a foto ------------------------------------------------------------ */
+
+.simulador { background: var(--marinho); }
+.garagem__palco.simulador canvas { opacity: 1; }
+.garagem__palco.simulador.com-foto canvas { touch-action: none; cursor: crosshair; }
+.simulador:not(.com-foto) { grid-row: 1 / -1; }
+
+.simulador__inicio {
+  position: absolute; inset: calc(var(--topo) + var(--modos)) var(--margem) 0; overflow-y: auto;
+  display: grid; align-content: safe center; justify-items: start; gap: 1.1rem; padding: 1rem 0;
+}
+.simulador__inicio h3 { font-size: clamp(2rem, 1.4rem + 3vw, 3.2rem); max-width: 12ch; }
+.simulador__inicio p { max-width: 40ch; }
+.simulador__fontes { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.simulador__fontes .botao:focus-within { outline: 3px solid var(--fita); outline-offset: 2px; }
+.simulador__inicio .botao--contorno:hover { background: var(--branco); border-color: var(--branco); color: var(--marinho); }
+/* A foto de exemplo já vem metade antes, metade depois: mostra o que o simulador faz */
+.simulador__exemplo { position: relative; padding: 0; border: 0; background: none; color: var(--branco); }
+.simulador__exemplo img { width: min(100%, 30rem); height: auto; max-height: 34vh; object-fit: cover; }
+.simulador__exemplo span { position: absolute; left: 0; bottom: 0; padding: 0.6rem 0.9rem; background: var(--marinho); font-weight: 700; text-decoration: underline; text-underline-offset: 0.3em; }
+.simulador__inicio .simulador__privado { color: var(--neblina); font-size: var(--texto-p); }
+/* "Tirar foto" abre a câmera, que só faz sentido no celular */
+@media (hover: hover) and (pointer: fine) {
+  .simulador__camera { display: none; }
+  .simulador__fontes .botao--contorno, .simulador__fontes .botao--contorno:hover { background: var(--vermelho); border-color: var(--vermelho); color: var(--branco); }
+}
+
+/* --- Com a foto ----------------------------------------------------------------------------- */
+
+.simulador .garagem__botoes { z-index: 1; }
+.simulador .garagem__botoes button { box-shadow: inset 0 0 0 1.5px var(--linha-clara); } /* aparece também sobre o fundo escuro */
+.simulador__texto { white-space: nowrap; min-height: 44px; margin-left: 0.9rem; padding: 0 0.2rem; border: 0; background: none; font-size: 0.95rem; font-weight: 650; }
+#simulador-trocar { margin-left: auto; }
+.simulador__texto:disabled { color: var(--neblina); opacity: 0.6; cursor: default; }
+.garagem__pedir:disabled { cursor: default; }
+
+/* Comparar: a linha branca é desenhada na foto; aqui fica a alça que a pessoa puxa */
+.simulador__comparar { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: none; cursor: ew-resize; touch-action: none; }
+.simulador__comparar::-webkit-slider-thumb { appearance: none; width: 44px; height: 44px; border: 3px solid var(--branco); border-radius: 50%; background: var(--marinho); }
+.simulador__comparar::-moz-range-thumb { width: 38px; height: 38px; border: 3px solid var(--branco); border-radius: 50%; background: var(--marinho); }
+.simulador__comparar::-moz-range-track { background: none; }
+
+/* --- Menu à esquerda (computador, tablet e celular deitado) ------------------------------------- */
+
+@media (min-width: 860px), (min-width: 600px) and (orientation: landscape) {
+  .garagem { --modos: 0rem; }
+  #garagem-botoes { top: auto; }
+  .garagem__modos { top: calc(var(--topo) + 0.5rem); left: auto; right: 1.25rem; width: 21rem; }
+  .garagem__dica:not(#simulador-recado) { margin-top: 3.4rem; } /* em tela estreita a dica sobe e bateria na escolha */
+  /* Texto de um lado e exemplo grande do outro */
+  .simulador__inicio { grid-template-columns: minmax(0, 25rem) minmax(0, 46rem); justify-content: center; column-gap: clamp(1.5rem, 5vw, 5rem); }
+  .simulador__exemplo { grid-area: 1 / 2 / span 4; }
+  .simulador__exemplo img { width: 100%; max-height: 62vh; }
+}
+@media (min-width: 860px) and (min-height: 541px) { #simulador-area { top: calc(var(--topo) + 4rem); } } /* a escolha não cobre a foto */
+@media (min-width: 600px) and (max-height: 540px) and (orientation: landscape) {
+  .garagem__modos { width: 17rem; }
+  .garagem__modos button { min-height: 40px; font-size: 0.9rem; }
+  .simulador__inicio { gap: 0.6rem; padding: 0; }
+  .garagem .simulador__texto { min-height: 40px; margin-left: 0.6rem; font-size: 0.85rem; }
+  .simulador__inicio h3 { font-size: 1.6rem; max-width: none; }
+}
+/* Tela baixa: o exemplo fica só com o texto */
+@media (max-height: 640px) and (max-width: 599px) { .simulador__exemplo img { display: none; } .simulador__exemplo span { position: static; padding: 0.6rem 0; } }
+@media (max-width: 359px) {
+  .garagem__modos button { padding: 0 0.3rem; font-size: 0.95rem; font-stretch: 90%; }
+  .simulador__texto { margin-left: 0.6rem; font-size: 0.875rem; font-stretch: 88%; }
+  #simulador-modo button { padding: 0 0.45rem; font-size: 0.875rem; }
+}

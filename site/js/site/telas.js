@@ -117,7 +117,7 @@ function abrir(nova, { gravar = true, rolagem = 0, animar = true } = {}) {
 function ligarDedo(area) {
   /* Lugares em que o movimento de lado já tem dono: girar o carro e rolar as filas de
      opções. Enquanto o 3D não ficou pronto, o palco ainda serve para trocar de tela. */
-  const OCUPADOS = "input, textarea, select, .garagem__palco.pronto, .garagem__abas, .garagem__opcoes, .garagem__grupos";
+  const OCUPADOS = "input, textarea, select, .garagem__palco.pronto, .simulador.com-foto, .garagem__abas, .garagem__opcoes, .garagem__grupos";
   let toque = null, arrasto = null;
 
   area.addEventListener("pointerdown", (e) => {

@@ -4,7 +4,6 @@
    A tela só usa três funções daqui (veja docs/time/escopo.md):
      aplicar(estado)   muda cor, película, rodas...
      focar(categoria)  leva a câmera até a parte
-     fotografar()      copia a cena para um <canvas>
 
    Quem faz o quê: cabine.js (sala e piso), pintura.js (tinta), materiais.js (vidro, plástico),
    rodas.js, ocupante.js, camera.js e acabamento.js (qualidade por aparelho).
@@ -320,13 +319,5 @@ export async function criarGaragem(canvas, estadoInicial, areaLivre) {
 
   return {
     aplicar, focar,
-    /* O navegador apaga o canvas 3D no fim de cada quadro: copia logo depois de desenhar */
-    fotografar() {
-      desenhar();
-      const copia = document.createElement("canvas");
-      copia.width = canvas.width; copia.height = canvas.height;
-      copia.getContext("2d").drawImage(canvas, 0, 0);
-      return copia;
-    },
   };
 }

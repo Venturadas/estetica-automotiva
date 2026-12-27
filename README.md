@@ -1,7 +1,8 @@
 # Expresso Car Funilaria e Pintura
 
-Site da oficina (Praia Grande, SP), com uma **garagem 3D**: a pessoa troca cor, insulfilm, rodas, pneu e altura do carro,
-vê o antes e depois do reparo e pede o orçamento pelo WhatsApp. É HTML, CSS e JavaScript puros, sem servidor e sem build.
+Site da oficina (Praia Grande, SP). Na **garagem** a pessoa simula a mudança de dois jeitos: na **foto do próprio carro**
+(conserta risco e amassado, troca a cor, põe insulfilm) ou num **carro 3D**. Depois pede o orçamento pelo WhatsApp.
+É HTML, CSS e JavaScript puros, sem servidor e sem build.
 
 ## Rodar no computador
 
@@ -37,7 +38,7 @@ novo sozinho.
 ```
 site/
   index.html            as cinco telas
-  css/                  base (cores e letras), site (telas), garagem (menu do 3D)
+  css/                  base (cores e letras), site (telas), garagem (menu do 3D), simulador (foto)
   js/site/              telas, menu da garagem, formulário e envio
   js/cena3d/            o 3D, um arquivo por assunto:
     garagem.js            junta tudo, recebe as escolhas e anima
@@ -46,10 +47,21 @@ site/
     pintura.js            tinta, amassado e a faixa que "pinta" o carro
     materiais.js          vidro com película, plástico, metal
     rodas.js, ocupante.js, modelos.js, acabamento.js (qualidade por aparelho)
+  js/foto/              o simulador na foto do cliente, todo no aparelho dele, sem IA:
+    foto.js               guarda as camadas: foto, consertos, pintura e película
+    preencher.js          apaga o amassado copiando a lataria em volta (PatchMatch)
+    proteger.js           não deixa o conserto mexer no pneu, no vidro e em outras peças
+    frestas.js            religa as linhas da porta e do capô que passam pelo conserto
+    selecionar.js         descobre a peça que a pessoa tocou
+    cores.js              troca a cor e escurece os vidros
+    reparador.js          roda o conserto sem travar a tela
   modelos/              carros, rodas e pessoas (.glb)
 ferramentas/            só para gerar os modelos 3D; o site não usa
 docs/time/              combinados do time de agentes
 ```
+
+**Limites do simulador:** funciona bem em risco e amassado com lataria boa em volta. Peça arrancada ou farol quebrado ele
+não reconstrói, porque só copia o que já está na foto. A imagem é ilustrativa e sai escrita como simulação.
 
 ## Refazer os modelos 3D
 

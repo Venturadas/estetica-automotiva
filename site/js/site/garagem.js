@@ -3,9 +3,8 @@
    js/cena3d/garagem.js, que recebe cada mudança por cena.aplicar({...}). */
 import { ACABAMENTOS, ALTURAS, AROS, CARROS, CORES, CORES_RODA, ESTADO_INICIAL, PELICULAS, PELICULAS_FRENTE, PNEUS, REPAROS, RODAS } from "./catalogo.js";
 import * as amostra from "./amostras.js";
-import { guardarCarro } from "./carro-montado.js";
-import { aproveitarEscolhas } from "./orcamento.js";
 import { criar, porId } from "./dom.js";
+import { abrirSimulador } from "./simulador.js";
 import { fimDaTroca, irPara, telaAberta } from "./telas.js";
 
 const LEI = "Para-brisa e portas da frente: a lei exige pelo menos 70% de luz.";
@@ -50,7 +49,7 @@ const botaoDentro = porId("garagem-dentro"), botaoLuz = porId("garagem-luz"), te
 
 const estado = { ...ESTADO_INICIAL };
 let categoria = CATEGORIAS[0], grupo = categoria.grupos[0];
-const mexidos = new Set(); // campos que a pessoa escolheu de propósito: o orçamento marca só o serviço deles
+let modo = "3d"; // "3d" ou "foto"
 let cena = null, carregando = false, tentativas = 0;
 
 /* Muda o estado e avisa o 3D. Antes de o 3D chegar, a escolha fica guardada. */
@@ -88,7 +87,6 @@ function marcarOpcao(focar = false) {
 
 function escolher(indice, focar) {
   const { valor } = grupo.opcoes[indice];
-  mexidos.add(grupo.campo);
   if (valor !== estado[grupo.campo]) aplicar({ [grupo.campo]: valor });
   marcarOpcao(focar);
 }
@@ -144,7 +142,7 @@ function abrirCategoria(nova, focar = false) {
    Os lados trocam a categoria. Vale na tela inteira, como no jogo. */
 function usarSetas(evento) {
   const passo = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[evento.key];
-  if (!passo || telaAberta() !== "garagem" || evento.ctrlKey || evento.metaKey || evento.altKey) return;
+  if (!passo || telaAberta() !== "garagem" || modo !== "3d" || evento.ctrlKey || evento.metaKey || evento.altKey) return;
   evento.preventDefault();
   const volta = (lista, item) => lista[(lista.indexOf(item) + passo + lista.length) % lista.length];
   if (evento.key === "ArrowLeft" || evento.key === "ArrowRight") {
@@ -217,34 +215,23 @@ function tentarDeNovo() {
   carregarCena();
 }
 
-/* A cena cobre a tela toda; o print leva só a parte que o painel não cobre */
-function recortarFoto() {
-  const foto = cena.fotografar();
-  const inteiro = porId("garagem-canvas").getBoundingClientRect(), livre = porId("garagem-area").getBoundingClientRect();
-  const escala = foto.width / inteiro.width;
-  const recorte = criar("canvas", { width: Math.round(livre.width * escala), height: Math.round(livre.height * escala) });
-  recorte.getContext("2d").drawImage(foto, Math.round((inteiro.left - livre.left) * escala), Math.round((inteiro.top - livre.top) * escala));
-  return recorte;
-}
-
-async function pedirAssim({ currentTarget: botao }) {
-  botao.disabled = true;
-  try {
-    let foto = null;
-    try { foto = cena && recortarFoto(); } catch (erro) { console.error("O 3D não deixou fotografar:", erro); }
-    await guardarCarro(estado, foto);
-    aproveitarEscolhas(CARROS.find((c) => c.valor === estado.carro), mexidos);
-  } finally {
-    botao.disabled = false;
-  }
-  irPara("orcamento");
-}
-
 /* --- Entrada -------------------------------------------------------------------- */
 
-/** Abre a tela já numa categoria, com alguma escolha feita (usado pela tela Serviços) */
+/* Troca entre o carro 3D e a foto do carro da pessoa. O 3D escondido para de desenhar sozinho. */
+function mostrarModo(novo) {
+  modo = novo;
+  for (const botao of porId("garagem-modos").children) botao.setAttribute("aria-pressed", String(botao.dataset.modo === modo));
+  palco.hidden = porId("garagem-painel").hidden = modo === "foto";
+  if (modo === "foto") abrirSimulador();
+  porId("simulador-palco").hidden = modo !== "foto";
+  porId("simulador-painel").hidden = modo !== "foto" || !porId("simulador-palco").classList.contains("com-foto");
+}
+
+/** Abre a tela no simulador de foto ("foto") ou no 3D, já numa categoria e com alguma escolha
+    feita (usado pela tela Serviços) */
 export function abrirNaGaragem(id, mudancas = {}) {
-  Object.keys(mudancas).forEach((campo) => mexidos.add(campo));
+  mostrarModo(id === "foto" ? "foto" : "3d");
+  if (id === "foto") { irPara("garagem"); return; }
   aplicar(mudancas);
   abrirCategoria(CATEGORIAS.find((c) => c.id === id) ?? CATEGORIAS[0]);
   irPara("garagem");
@@ -262,7 +249,7 @@ export function ligarGaragem() {
 
   document.addEventListener("keydown", usarSetas);
   tentar.addEventListener("click", tentarDeNovo);
-  porId("garagem-pedir").addEventListener("click", pedirAssim);
+  porId("garagem-modos").addEventListener("click", ({ target }) => target.dataset.modo && mostrarModo(target.dataset.modo));
   botaoDentro.addEventListener("click", () => mostrarDentro(!estado.dentro));
   botaoLuz.addEventListener("click", () => {
     aplicar({ noite: !estado.noite });

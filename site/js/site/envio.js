@@ -4,6 +4,9 @@
       conversa, e a da oficina já está no topo porque a mensagem acabou de sair. */
 import { criar } from "./dom.js";
 
+/* Nome do arquivo que o simulador da garagem cria (js/foto/foto.js) */
+const MONTAGEM = "antes-e-depois.jpg";
+
 export const criarLinkDoPedido = (endereco, texto) =>
   criar("a", { classe: "botao botao--contorno", href: endereco, target: "_blank", rel: "noopener", texto });
 
@@ -16,9 +19,8 @@ function baixar(arquivo) {
   setTimeout(() => URL.revokeObjectURL(endereco), 10000); // dá tempo de o navegador ler o arquivo
 }
 
-/** Passo 2. arquivos: todas as imagens; print: a do carro 3D, que a pessoa ainda não tem
-    no aparelho. Devolve os elementos para pôr na tela. */
-export function criarPassoDasFotos(arquivos, print) {
+/** Passo 2. arquivos: as imagens do pedido. Devolve os elementos para pôr na tela. */
+export function criarPassoDasFotos(arquivos) {
   if (!arquivos.length) return [];
   const recado = criar("p");
 
@@ -37,8 +39,9 @@ export function criarPassoDasFotos(arquivos, print) {
   }
 
   recado.textContent = "Este navegador não manda fotos direto. Anexe as fotos na conversa do WhatsApp.";
-  if (!print) return [recado];
-  const botao = criar("button", { classe: "botao botao--contorno", type: "button", texto: "Baixar a imagem do carro 3D" });
-  botao.addEventListener("click", () => baixar(print));
+  const montagem = arquivos.find((a) => a.name === MONTAGEM); // esta a pessoa ainda não tem no aparelho
+  if (!montagem) return [recado];
+  const botao = criar("button", { classe: "botao botao--contorno", type: "button", texto: "Baixar o antes e depois" });
+  botao.addEventListener("click", () => baixar(montagem));
   return [recado, botao];
 }

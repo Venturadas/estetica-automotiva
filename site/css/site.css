@@ -310,36 +310,17 @@ html { overflow-y: scroll; } /* barra de rolagem sempre presente: trocar de tela
 .orcamento h2 + p { margin-top: var(--e2); max-width: 36ch; }
 .orcamento__direto { display: flex; flex-wrap: wrap; gap: 0 var(--e3); margin-top: var(--e2); }
 .orcamento__direto a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-underline-offset: 0.35em; text-decoration-thickness: 2px; }
-/* No celular a ficha vem logo depois do título; o convite e os contatos ficam embaixo dela */
+/* No celular a ficha vem logo depois do título; os contatos ficam embaixo dela */
 @media (max-width: 999px) {
   .orcamento { gap: 0; }
   .orcamento__texto { display: contents; }
-  .orcamento .montado, .orcamento .ficha { margin-top: var(--e4); }
-  .orcamento :is(.convite, .orcamento__direto) { order: 1; }
+  .orcamento .ficha { margin-top: var(--e4); }
+  .orcamento .orcamento__direto { order: 1; }
 }
 @media (min-width: 1000px) {
   .orcamento { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--e5); }
   .orcamento__texto { position: sticky; top: calc(var(--topo) + 2rem); align-self: start; }
 }
-
-/* Convite para passar na garagem; some quando já existe um carro montado */
-.convite { display: grid; justify-items: start; gap: var(--e2); margin-top: var(--e3); }
-.convite p { max-width: 36ch; }
-
-/* Cartão do carro montado no 3D */
-.montado { position: relative; display: grid; margin-top: var(--e4); background: var(--marinho); color: var(--branco); border-radius: 2px; rotate: -0.7deg; }
-.montado > .fita { position: absolute; left: 50%; top: -0.85rem; z-index: 1; width: 6rem; height: 1.6rem; margin-left: -3rem; rotate: -2deg; }
-.montado img { width: 100%; max-height: 17rem; object-fit: cover; object-position: 50% 0; }
-.montado__dados { padding: 1.1rem 1.2rem 0.6rem; }
-.montado h3 { font-size: 1.25rem; }
-.montado dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 1rem; margin-top: 0.8rem; font-size: 0.95rem; line-height: 1.35; }
-.montado dt { color: var(--fita); font-weight: 650; }
-.montado__tirar { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 650; text-decoration: underline; text-underline-offset: 0.3em; }
-
-/* Carros parecidos com o da garagem: um toque preenche marca e modelo */
-.sugestoes__lista { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
-.sugestoes button { min-height: 44px; padding: 0 1rem; border: 1.5px solid var(--marinho); border-radius: 2px; background: none; color: var(--marinho); font-weight: 650; }
-.sugestoes button[aria-pressed="true"] { background: var(--marinho); color: var(--branco); }
 
 .ficha { display: grid; padding: 0 clamp(1.1rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 2.5rem); background: var(--branco); border-radius: 2px; }
 @media (max-width: 599px) { .ficha { margin-inline: calc(var(--margem) * -1); } } /* no celular a ficha vai de borda a borda */

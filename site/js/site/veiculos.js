@@ -48,42 +48,6 @@ export async function ligarVeiculos() {
   await carregar();
 }
 
-/* Troca a escolha de uma lista e avisa a página, como se a pessoa tivesse tocado nela */
-function escolher(campo, valor) {
-  campo.value = valor;
-  campo.dispatchEvent(new Event("input", { bubbles: true }));
-  campo.dispatchEvent(new Event("change", { bubbles: true }));
-}
-
-/** Botões com carros parecidos com o da garagem: um toque preenche marca e modelo.
-    tipo: um item de CARROS, em catalogo.js */
-export function sugerirVeiculos(tipo) {
-  const caixa = porId("sugestoes");
-  const botoes = tipo.parecidos.map(([nomeMarca, nomeModelo]) => {
-    const botao = criar("button", { type: "button", texto: nomeModelo });
-    botao.addEventListener("click", () => {
-      escolher(marca, nomeMarca);
-      if (marca.value === nomeMarca) escolher(modelo, nomeModelo);
-      else { // a lista de marcas não carregou: escreve nos campos livres
-        escolher(marca, OUTRA);
-        porId("f-outra-marca").value = nomeMarca;
-        porId("f-outro-modelo").value = nomeModelo;
-      }
-      marcar();
-    });
-    return botao;
-  });
-  // O botão aceso é sempre o do carro que está nos campos, mesmo se a pessoa mudar a lista à mão
-  const marcar = () => botoes.forEach((botao, i) => botao.setAttribute("aria-pressed", String(carroEscolhido() === tipo.parecidos[i].join(" "))));
-  marca.onchange = modelo.onchange = marcar;
-  caixa.replaceChildren(
-    criar("p", { texto: `Carro do 3D: ${tipo.nome}. O seu é um destes?` }),
-    criar("div", { classe: "sugestoes__lista", filhos: botoes }),
-  );
-  caixa.hidden = false;
-  marcar();
-}
-
 /* O que vai na mensagem: "Fiat Strada" */
 export function carroEscolhido() {
   const escrito = (id) => porId(id).value.trim();
