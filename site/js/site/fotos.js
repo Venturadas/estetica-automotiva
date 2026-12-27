@@ -26,6 +26,7 @@ const fotos = new Map(); // item da lista → arquivo pronto para enviar
 let contador = 0;
 
 export const fotosEscolhidas = () => [...fotos.values()];
+export const miniaturas = () => [...lista.querySelectorAll("img")].map((imagem) => imagem.src);
 
 function tirar(item) {
   URL.revokeObjectURL(item.querySelector("img").src);

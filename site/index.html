@@ -345,6 +345,16 @@
       </form>
     </section>
   </main>
+
+  <!-- Passo 2 do pedido: aparece quando há fotos, porque o link do WhatsApp só leva texto (js/site/envio.js) -->
+  <dialog class="envio" id="envio-fotos" aria-labelledby="envio-fotos-titulo">
+    <h2 id="envio-fotos-titulo">Falta mandar as fotos</h2>
+    <p>O WhatsApp abre só com a mensagem. Envie a mensagem, volte aqui e mande as fotos.</p>
+    <ul class="fotos" id="envio-fotos-lista"></ul>
+    <p class="envio__recado" id="envio-fotos-recado" role="status"></p>
+    <button class="botao" id="envio-fotos-mandar" type="button"></button>
+    <button class="envio__fechar" id="envio-fotos-fechar" type="button">Fechar</button>
+  </dialog>
   <script src="js/site/tela-inicial.js"></script>
 
   <footer class="rodape">

@@ -1,8 +1,8 @@
 /* Pedido de orçamento: confere o formulário, junta tudo num texto e abre o WhatsApp. */
 import { criar, porId } from "./dom.js";
-import { criarLinkDoPedido, criarPassoDasFotos } from "./envio.js";
+import { criarLinkDoPedido, ligarEnvioDasFotos, pedirFotos } from "./envio.js";
 import { linkWhatsapp, milhar } from "./formato.js";
-import { fotosEscolhidas, ligarFotos } from "./fotos.js";
+import { fotosEscolhidas, ligarFotos, miniaturas } from "./fotos.js";
 import { carroEscolhido, ligarVeiculos } from "./veiculos.js";
 
 const formulario = porId("formulario");
@@ -24,7 +24,7 @@ function montarMensagem(fotos) {
       linha("Pagamento", campo("pagamento")),
       linha("Observações", campo("observacoes")),
     ].filter(Boolean).join("\n"),
-    fotos && (fotos === 1 ? "Já mando uma foto." : `Já mando ${fotos} fotos.`),
+    fotos && `*Fotos do carro*: ${fotos}, logo abaixo.`,
   ].filter(Boolean).join("\n\n");
 }
 
@@ -74,6 +74,7 @@ function ligarCampos(conferidos) {
 export function ligarOrcamento(oficina) {
   const retorno = porId("retorno");
   ligarFotos();
+  ligarEnvioDasFotos();
   const conferidos = [...formulario.querySelectorAll("[required], #f-ano")];
   ligarCampos(conferidos);
   ligarVeiculos();
@@ -92,7 +93,13 @@ export function ligarOrcamento(oficina) {
     const arquivos = fotosEscolhidas();
     const link = criarLinkDoPedido(linkWhatsapp(oficina.whatsapp, montarMensagem(arquivos.length)), "Abrir a conversa");
     // O link fica na tela porque alguns navegadores bloqueiam a janela nova
-    retorno.replaceChildren(criar("p", { texto: "Mensagem pronta. Se o WhatsApp não abriu, use o botão." }), link, ...criarPassoDasFotos(arquivos));
+    retorno.replaceChildren(criar("p", { texto: "Mensagem pronta. Se o WhatsApp não abriu, use o botão." }), link);
+    if (arquivos.length) {
+      const mandar = criar("button", { classe: "botao", type: "button", texto: "Mandar as fotos" });
+      mandar.addEventListener("click", () => pedirFotos(arquivos, miniaturas()));
+      retorno.append(mandar); // para quem fechou a janela sem querer
+      pedirFotos(arquivos, miniaturas());
+    }
     link.click();
   });
   // O botão nasce desligado no HTML: um envio antes desta linha mandaria os dados pela URL
