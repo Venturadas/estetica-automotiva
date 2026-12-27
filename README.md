@@ -29,8 +29,8 @@ Abra http://localhost:8080. Abrir o `index.html` com dois cliques não funciona:
 **Sobre nós:** enquanto `sobre`, `fotoDono` e as duas últimas fotos de `ambiente` estiverem vazios, a tela mostra o convite
 para o dono contar a história. Preencheu, o convite some.
 
-**Arquivos com cache de 30 dias** (`vendor`, `fontes`, `modelos`, `video`): se trocar um deles depois de publicar, troque o
-nome também.
+**Trocou um arquivo e não mudou no celular?** O navegador guarda modelos, vídeo e fontes por uma hora. Depois disso busca o
+novo sozinho.
 
 ## Como está organizado
 
