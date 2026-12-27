@@ -1,0 +1,6 @@
+node_modules
+__pycache__
+*.blend
+.vercel
+.env*
+.DS_Store
