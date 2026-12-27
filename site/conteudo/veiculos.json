@@ -1,0 +1,29 @@
+{
+  "marcas": [
+    { "nome": "Audi", "modelos": ["A1", "A3", "A4", "A5", "A6", "e-tron", "Q3", "Q5", "Q7", "Q8", "TT"] },
+    { "nome": "BMW", "modelos": ["118i", "120i", "218i", "320i", "328i", "330e", "430i", "530e", "iX1", "iX3", "M3", "X1", "X2", "X3", "X4", "X5", "X6", "Z4"] },
+    { "nome": "BYD", "modelos": ["Dolphin", "Dolphin Mini", "Dolphin Plus", "Han", "King", "Seal", "Shark", "Song Plus", "Song Pro", "Tan", "Yuan Plus", "Yuan Pro"] },
+    { "nome": "Caoa Chery", "modelos": ["Arrizo 5", "Arrizo 6", "Celer", "iCar", "QQ", "Tiggo 2", "Tiggo 3x", "Tiggo 5x", "Tiggo 7", "Tiggo 8"] },
+    { "nome": "Chevrolet", "modelos": ["Agile", "Astra", "Blazer", "Camaro", "Captiva", "Celta", "Classic", "Cobalt", "Corsa", "Cruze", "Equinox", "Joy", "Kadett", "Meriva", "Montana", "Monza", "Omega", "Onix", "Onix Plus", "Prisma", "S10", "Silverado", "Sonic", "Spark EUV", "Spin", "Tracker", "Trailblazer", "Vectra", "Zafira"] },
+    { "nome": "Citroën", "modelos": ["Aircross", "Basalt", "Berlingo", "C3", "C3 Aircross", "C3 Picasso", "C4", "C4 Cactus", "C4 Lounge", "C4 Pallas", "C4 Picasso", "Jumper", "Jumpy", "Xsara Picasso"] },
+    { "nome": "Fiat", "modelos": ["500", "Argo", "Brava", "Bravo", "Cronos", "Doblò", "Ducato", "Fastback", "Fiorino", "Freemont", "Grand Siena", "Idea", "Linea", "Marea", "Mobi", "Palio", "Palio Weekend", "Pulse", "Punto", "Scudo", "Siena", "Stilo", "Strada", "Tempra", "Tipo", "Titano", "Toro", "Uno"] },
+    { "nome": "Ford", "modelos": ["Bronco Sport", "Courier", "EcoSport", "Edge", "Escort", "F-150", "F-250", "Fiesta", "Focus", "Fusion", "Ka", "Ka Sedan", "Maverick", "Mondeo", "Mustang", "Ranger", "Territory", "Transit"] },
+    { "nome": "GWM", "modelos": ["Haval H6", "Haval H9", "Ora 03", "Poer P30", "Tank 300"] },
+    { "nome": "Honda", "modelos": ["Accord", "City", "City Hatchback", "Civic", "CR-V", "Fit", "HR-V", "WR-V", "ZR-V"] },
+    { "nome": "Hyundai", "modelos": ["Azera", "Creta", "Elantra", "HB20", "HB20S", "HB20X", "HR", "i30", "ix35", "Kona", "Palisade", "Santa Fe", "Sonata", "Tucson", "Veloster", "Veracruz"] },
+    { "nome": "Jeep", "modelos": ["Cherokee", "Commander", "Compass", "Gladiator", "Grand Cherokee", "Renegade", "Wrangler"] },
+    { "nome": "Kia", "modelos": ["Bongo", "Cadenza", "Carens", "Carnival", "Cerato", "EV5", "Mohave", "Niro", "Optima", "Picanto", "Rio", "Sorento", "Soul", "Sportage", "Stonic", "Tasman"] },
+    { "nome": "Land Rover", "modelos": ["Defender", "Discovery", "Discovery Sport", "Freelander 2", "Range Rover", "Range Rover Evoque", "Range Rover Sport", "Range Rover Velar"] },
+    { "nome": "Mercedes-Benz", "modelos": ["A 200", "A 250", "B 200", "C 180", "C 200", "C 300", "CLA 200", "CLA 250", "E 300", "EQA", "EQB", "GLA 200", "GLB 200", "GLC 300", "GLE 400", "GLK", "SLK", "Sprinter", "Vito"] },
+    { "nome": "Mitsubishi", "modelos": ["Airtrek", "ASX", "Eclipse Cross", "L200", "L200 Triton", "Lancer", "Outlander", "Outlander Sport", "Pajero", "Pajero Full", "Pajero Sport", "Pajero TR4", "Triton"] },
+    { "nome": "Nissan", "modelos": ["Frontier", "Grand Livina", "Kait", "Kicks", "Kicks Play", "Leaf", "Livina", "March", "Sentra", "Tiida", "Versa", "X-Trail"] },
+    { "nome": "Peugeot", "modelos": ["106", "2008", "206", "207", "208", "3008", "307", "308", "408", "5008", "Boxer", "Expert", "Hoggar", "Partner", "RCZ"] },
+    { "nome": "Porsche", "modelos": ["718 Boxster", "718 Cayman", "911", "Cayenne", "Macan", "Panamera", "Taycan"] },
+    { "nome": "Ram", "modelos": ["1500", "2500", "3500", "Dakota", "Rampage"] },
+    { "nome": "Renault", "modelos": ["Boreal", "Captur", "Clio", "Duster", "Fluence", "Kangoo", "Kardian", "Koleos", "Kwid", "Logan", "Master", "Megane", "Megane E-Tech", "Oroch", "Sandero", "Sandero Stepway", "Scénic", "Symbol"] },
+    { "nome": "Suzuki", "modelos": ["Grand Vitara", "Jimny", "Jimny Sierra", "S-Cross", "Swift", "SX4", "Vitara"] },
+    { "nome": "Toyota", "modelos": ["Bandeirante", "Camry", "Corolla", "Corolla Cross", "Corolla Fielder", "Etios", "Etios Sedan", "Hilux", "Prius", "RAV4", "SW4", "Yaris", "Yaris Cross", "Yaris Sedan"] },
+    { "nome": "Volkswagen", "modelos": ["Amarok", "Bora", "Brasília", "CrossFox", "Fox", "Fusca", "Gol", "Golf", "ID.4", "ID. Buzz", "Jetta", "Kombi", "Logus", "Nivus", "Parati", "Passat", "Polo", "Polo Sedan", "Quantum", "Santana", "Saveiro", "Space Cross", "SpaceFox", "T-Cross", "Taos", "Tera", "Tiguan", "Touareg", "Up!", "Virtus", "Voyage"] },
+    { "nome": "Volvo", "modelos": ["C30", "C40", "EX30", "EX90", "S40", "S60", "V40", "V60", "XC40", "XC60", "XC90"] }
+  ]
+}

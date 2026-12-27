@@ -1,0 +1,18 @@
+{
+  "nome": "Expresso Car",
+  "complemento": "Funilaria e Pintura",
+  "whatsapp": "5513997475360",
+  "instagram": "expressocar_funilaria",
+  "endereco": "Rua Acre, 21, Boqueirão, Praia Grande, SP",
+  "credenciadas": ["MSIG", "Itaú Seguros", "Azul Seguros", "Porto Seguro"],
+  "video": "video/abertura.mp4",
+  "videoCapa": "video/abertura.webp",
+  "sobre": "",
+  "fotoDono": "",
+  "ambiente": [
+    { "foto": "imagens/ambiente-fachada.webp", "legenda": "Fachada", "largura": 792, "altura": 780 },
+    { "foto": "imagens/ambiente-patio.webp", "legenda": "Segundo pátio", "largura": 792, "altura": 420 },
+    { "foto": "", "legenda": "" },
+    { "foto": "", "legenda": "" }
+  ]
+}

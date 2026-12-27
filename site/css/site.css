@@ -1,0 +1,421 @@
+/* ==========================================================================
+   PÁGINA: telas que deslizam, menu, Início, Serviços, Sobre, Orçamento e rodapé.
+   A Garagem 3D tem arquivo próprio (garagem.css). Cores e espaços vêm de base.css.
+   ========================================================================== */
+
+:root {
+  --topo: 4.25rem;   /* altura da barra de cima */
+  --barra: 0px;      /* altura do menu de baixo, só no celular */
+}
+@media (max-width: 599px), (max-width: 859px) and (orientation: portrait) { /* a mesma condição está em js/site/telas.js */
+  :root { --topo: 3.6rem; --barra: calc(4rem + env(safe-area-inset-bottom)); }
+}
+@media (max-height: 540px) and (orientation: landscape) { :root { --topo: 3.25rem; } }
+
+html { overflow-y: scroll; } /* barra de rolagem sempre presente: trocar de tela não muda a largura */
+
+.pular {
+  position: absolute; left: var(--margem); top: -100px; z-index: 30;
+  padding: var(--e2); background: var(--branco); color: var(--marinho);
+}
+.pular:focus { top: var(--e1); }
+
+/* --- Telas que deslizam (js/site/telas.js) ----------------------------------- */
+
+.telas { min-height: 100svh; }
+.tela { min-height: 100svh; background: var(--cabine); touch-action: pan-y; }
+.tela:focus { outline: none; box-shadow: none; } /* recebe foco só para o leitor de tela continuar dali */
+.tela.fora { display: none; }
+/* Durante a troca, as duas ficam presas à janela, cada uma na sua camada */
+.tela.passando { position: fixed; inset: 0; z-index: 1; overflow: hidden; will-change: transform; }
+.trocando .rodape { visibility: hidden; }
+
+/* --- Menu -------------------------------------------------------------------- */
+
+.topo {
+  position: fixed; inset: 0 0 auto; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between;
+  height: var(--topo); padding-left: var(--margem);
+  background: var(--marinho); color: var(--branco);
+  transition: background-color 0.3s;
+}
+/* Sobre o vídeo e sobre a garagem a barra some; ficam só o letreiro e os itens */
+:root:has(:is(#inicio, #garagem):not(.fora)) .topo { background: transparent; pointer-events: none; }
+.topo > * { pointer-events: auto; }
+.topo__nome { padding: 0.4rem 0; }
+
+.menu { display: flex; align-self: stretch; background: var(--marinho); }
+:root:has(#inicio:not(.fora)) .menu { background: transparent; }
+.menu a {
+  position: relative; isolation: isolate;
+  display: flex; align-items: center; padding: 0 clamp(0.6rem, 1.5vw, 1.4rem);
+  font-weight: 650; text-decoration: none; white-space: nowrap; transition: color 0.25s;
+}
+.menu a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
+.menu a:last-child { padding-inline: clamp(1rem, 2.2vw, 2rem); background: var(--vermelho); }
+.menu a[aria-current] { color: var(--marinho); text-decoration: none; }
+.menu a:last-child[aria-current] { background: var(--marinho); }
+.menu a:focus-visible { outline-offset: -5px; box-shadow: none; }
+.menu svg { display: none; }
+/* A fita mora dentro do item atual, atrás do texto */
+.menu__marcador { position: absolute; left: 0.2rem; right: 0.2rem; top: 50%; height: 2.3rem; margin-top: -1.15rem; z-index: -1; rotate: -1.6deg; }
+
+@media (max-width: 599px), (max-width: 859px) and (orientation: portrait) {
+  .topo { position: absolute; }
+  .topo__nome { font-size: 1.05rem; }
+  /* Barra de aplicativo: embaixo, ao alcance do polegar, colada na borda */
+  .menu, :root:has(#inicio:not(.fora)) .menu {
+    position: fixed; inset: auto 0 0; z-index: 20;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.25fr);
+    height: var(--barra); padding-bottom: env(safe-area-inset-bottom);
+    background: var(--marinho); border-top: 1px solid var(--linha-clara);
+  }
+  .menu a { flex-direction: column; justify-content: center; gap: 0.1rem; padding: 0; font-size: 0.75rem; font-stretch: 92%; }
+  .menu a:last-child { padding: 0; font-size: 0.8rem; font-weight: 750; }
+  .menu a:hover { text-decoration: none; }
+  .menu svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+  .menu__marcador { left: 0.25rem; right: 0.25rem; height: 3.2rem; margin-top: -1.6rem; }
+}
+@media (max-width: 359px) { .menu a { font-size: 0.72rem; font-stretch: 84%; } .menu a:last-child { font-size: 0.75rem; } .menu__marcador { left: 0.1rem; right: 0.1rem; } }
+/* Telefone baixo: o menu encolhe para sobrar carro na garagem */
+@media (max-width: 599px) and (max-height: 700px) {
+  :root { --barra: calc(3.6rem + env(safe-area-inset-bottom)); }
+  .menu__marcador { height: 3rem; margin-top: -1.5rem; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .menu a { font-size: 0.95rem; }
+  .topo__nome { font-size: 0.95rem; }
+}
+
+/* --- 1. Início: vídeo na tela inteira ------------------------------------------ */
+
+.inicio {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; align-items: end; min-height: 100svh;
+  padding: calc(var(--topo) + 1rem) 0 var(--barra);
+  background: var(--marinho); color: var(--branco);
+}
+.inicio__fundo { position: absolute; inset: 0; z-index: -1; }
+/* O vídeo do reel é em pé (9:16). No celular ele cobre a tela inteira; no computador, cover
+   mostra a faixa do meio, e --foco escolhe qual altura do quadro aparece. */
+.inicio__fundo :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--foco, 45%); }
+@media (orientation: landscape) { .inicio__fundo { --foco: 27%; } } /* deitada, a tela pega a altura do letreiro */
+.inicio__fundo video { opacity: 0; transition: opacity 0.5s; }
+.inicio__fundo.com-video video { opacity: 1; }
+/* Véu de cima: garante a leitura do letreiro e do menu em qualquer quadro */
+.inicio__fundo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgb(20 22 43 / 0.82), rgb(20 22 43 / 0.7) var(--topo), rgb(20 22 43 / 0.12) calc(var(--topo) + 7rem)); }
+
+.inicio__texto { position: relative; padding: 0 var(--margem) clamp(1.1rem, 3svh, 2.5rem); }
+/* Véu de baixo: nasce junto com o texto, então cobre exatamente o que precisa. Com 74% de
+   marinho, letra branca passa de 7:1 mesmo sobre um quadro todo branco. */
+.inicio__texto::before {
+  content: ""; position: absolute; inset: -9rem 0 0; z-index: -1;
+  background: linear-gradient(to top, rgb(20 22 43 / 0.94), rgb(20 22 43 / 0.74) calc(100% - 9rem), transparent);
+}
+.inicio h1 { font-size: min(11.2vw, 18svh); font-weight: 850; line-height: 0.96; text-wrap: nowrap; }
+
+/* "amassado" levou uma batida: as letras do meio afundam e se apertam, e a frase de baixo
+   sai reta. As letras chegam retas e amassam uma vez só, logo depois de a página abrir. */
+.batida { display: inline-block; white-space: nowrap; }
+.batida i { display: inline-block; font-style: normal; transform-origin: 50% 100%; animation: bater 0.42s 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.batida i:nth-child(1) { --l: 122%; --y: 0; --g: 1deg; }
+.batida i:nth-child(2) { --l: 108%; --y: 0.015em; --g: 4deg; }
+.batida i:nth-child(3) { --l: 84%; --y: 0.06em; --g: 9deg; }
+.batida i:nth-child(4) { --l: 62%; --y: 0.12em; --g: 5deg; }
+.batida i:nth-child(5) { --l: 58%; --y: 0.13em; --g: -5deg; }
+.batida i:nth-child(6) { --l: 80%; --y: 0.07em; --g: -10deg; }
+.batida i:nth-child(7) { --l: 106%; --y: 0.015em; --g: -4deg; }
+.batida i:nth-child(8) { --l: 125%; --y: 0; --g: -1deg; }
+@keyframes bater {
+  from { font-stretch: 125%; transform: none; }
+  to { font-stretch: var(--l); transform: translateY(var(--y)) rotate(var(--g)); }
+}
+
+.inicio__pe { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.6rem var(--e4); align-items: center; margin-top: clamp(0.8rem, 2.6svh, 1.8rem); }
+.inicio__pe p { max-width: 44ch; font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.4rem); font-weight: 500; line-height: 1.35; text-wrap: pretty; }
+.inicio__acoes { grid-row: span 2; display: flex; gap: 0.7rem; }
+.inicio__acoes .botao { min-height: 58px; padding-inline: clamp(0.8rem, 2vw, 1.8rem); font-size: 1.1rem; }
+.inicio .botao--contorno:hover { background: var(--branco); border-color: var(--branco); color: var(--marinho); }
+.inicio .inicio__credenciada { max-width: none; font-size: 0.95rem; color: #dfe3ee; }
+.inicio__credenciada span { font-weight: 700; }
+
+.inicio__pausa {
+  position: absolute; right: var(--margem); top: calc(var(--topo) + 0.75rem); z-index: 1;
+  display: flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 0.9rem;
+  border: 1px solid var(--linha-clara); border-radius: var(--raio); background: rgb(20 22 43 / 0.82); color: var(--branco);
+  font-size: var(--texto-p); font-weight: 650;
+}
+/* Ícone feito só com CSS: triângulo de tocar ou as duas barras de pausar */
+.inicio__pausa::before { content: ""; width: 0.75rem; height: 0.8rem; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.inicio__pausa.tocando::before { clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%); }
+
+@media (max-width: 859px) and (orientation: portrait), (max-width: 599px) {
+  .inicio h1 { font-size: min(13.6vw, 10.5svh); }
+  .inicio h1 .batida { display: block; }
+  .inicio h1 br { display: none; } /* aqui a palavra amassada já ocupa a linha inteira */
+  .inicio__pe { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+  .inicio__acoes { grid-row: auto; }
+  .inicio__acoes .botao { flex: 1 1 0; min-height: 54px; padding-inline: 0.5rem; font-size: clamp(0.95rem, 4.3vw, 1.1rem); }
+  .inicio .inicio__credenciada { order: 3; font-size: var(--texto-p); }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .inicio h1 { font-size: min(8.6vw, 19svh); }
+  .inicio__acoes .botao { min-height: 48px; font-size: 1rem; }
+  .inicio .inicio__pe p { font-size: 1rem; }
+  .inicio .inicio__pe .inicio__credenciada { font-size: 0.85rem; }
+}
+
+/* --- Seções comuns -------------------------------------------------------------- */
+
+.secao { padding: clamp(3rem, 7vw, 6.5rem) var(--margem); }
+.tela.secao, .tela > .secao:first-child { padding-top: calc(var(--topo) + clamp(2rem, 5vw, 4rem)); }
+.secao h2, .lugar h2 { font-size: clamp(2.4rem, 1.2rem + 5.6vw, 5.5rem); }
+
+/* Foto presa na parede com fita. A sombra é curta e escura: papel encostado, não flutuando. */
+.foto { position: relative; width: 100%; max-width: 25rem; } /* as fotos são prints: maiores que isso, borram */
+.foto img { width: 100%; height: auto; border-radius: 2px; box-shadow: 0 2px 4px rgb(20 22 43 / 0.35); }
+.foto > .fita { position: absolute; z-index: 1; width: 5.6rem; height: 1.55rem; }
+.foto > .fita:nth-of-type(1) { left: -1.4rem; top: 0.35rem; rotate: -42deg; }
+.foto > .fita:nth-of-type(2) { right: -1.4rem; bottom: 0.45rem; rotate: -38deg; }
+.foto > .fita:only-of-type { left: 50%; top: -0.8rem; margin-left: -2.8rem; rotate: -3deg; }
+
+/* --- 3. Serviços: a parede da oficina ---------------------------------------------- */
+
+.servicos { display: grid; gap: var(--e3); overflow: clip; } /* clip: a ponta de uma foto torta não cria rolagem de lado */
+.servicos__frase { font-size: clamp(1.0625rem, 1rem + 0.5vw, 1.35rem); color: var(--primer); text-wrap: balance; }
+.servico { display: grid; justify-items: start; gap: 0.7rem; }
+.servico h3 { font-size: clamp(1.9rem, 1.3rem + 2vw, 2.9rem); }
+.servico p { max-width: 34ch; font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem); text-wrap: pretty; }
+.servico a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-underline-offset: 0.35em; text-decoration-thickness: 2px; text-decoration-color: var(--vermelho); }
+.servico a:hover { text-decoration-thickness: 4px; }
+.servico--funilaria h3, .servico--pintura h3 { font-size: clamp(2.3rem, 0.9rem + 5.4vw, 5.2rem); }
+
+/* Celular: uma coluna, com as fotos puxadas para um lado e para o outro */
+.servicos .foto { width: 82%; margin-block: 1.4rem 0.2rem; }
+.foto--patio { rotate: -2deg; }
+.foto--patio img { aspect-ratio: 5 / 4; object-fit: cover; object-position: 0 50%; } /* o carro batido está na esquerda do quadro */
+.foto--pintura { justify-self: end; rotate: 1.8deg; }
+.foto--politriz { rotate: -1.4deg; }
+.servicos .foto--polimento { justify-self: end; width: 58%; margin-top: -5.5rem; rotate: 3deg; z-index: 1; }
+
+@media (min-width: 680px) {
+  .servicos { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 var(--e3); align-items: start; }
+  .servicos > h2, .servicos__frase { grid-column: 1 / -1; }
+  .servicos__frase { margin-top: var(--e2); }
+  .servicos .foto { width: 100%; margin: 0; }
+  .foto--patio { grid-area: 3 / 1 / 5 / 5; margin-top: 4.5rem !important; }
+  .servico--funilaria { grid-area: 3 / 6 / 4 / -1; margin-top: 5rem; }
+  .servico--martelinho { grid-area: 4 / 8 / 5 / -1; margin-top: 3rem; }
+  .servico--pintura { grid-area: 5 / 1 / 6 / 9; margin-top: 7rem; }
+  .foto--pintura { grid-area: 5 / 9 / 7 / -1; margin-top: 3.5rem !important; }
+  .foto--politriz { grid-area: 6 / 1 / 8 / 5; margin-top: 4rem !important; }
+  .servicos .foto--polimento { grid-area: 6 / 4 / 9 / 8; width: 82%; margin: 15rem 0 0; }
+  .servico--polimento { grid-area: 7 / 8 / 8 / -1; margin-top: 3rem; }
+  .servico--estetica { grid-area: 8 / 8 / 9 / -1; margin-top: 3rem; }
+}
+
+/* Insulfilm: tiras de película penduradas na frente de uma foto */
+.insulfilm { display: grid; gap: var(--e4); background: var(--marinho); color: var(--branco); }
+.insulfilm h3 { font-size: clamp(2.3rem, 0.9rem + 5.4vw, 5.2rem); }
+.insulfilm .insulfilm__lei { padding-left: 0.9rem; border-left: 4px solid var(--fita); font-weight: 600; }
+.tiras {
+  position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px;
+  width: 100%; max-width: 32rem; height: clamp(17rem, 60vw, 25rem); padding: 0 5px;
+  background: url("../imagens/trabalho-saveiro.webp") 80% 9% / 265%;
+}
+/* Um pedaço de fita só, segurando todas as tiras */
+.tiras::before { content: ""; position: absolute; inset: -0.7rem -0.9rem auto; z-index: 1; height: 1.6rem; background: var(--crepe), var(--fita); clip-path: var(--rasgo); rotate: -0.6deg; pointer-events: none; }
+.tira {
+  display: flex; align-items: end; justify-content: center; height: 94%; padding: 0 0 0.6rem; border: 0;
+  background: rgb(8 9 18 / var(--escuro)); transition: height 0.25s;
+}
+.tira:hover, .tira:focus-visible { height: 100%; }
+.tira span { padding: 0.15rem 0.55rem; background: var(--marinho); color: var(--branco); font-weight: 750; font-stretch: 100%; }
+@media (min-width: 680px) {
+  .insulfilm { grid-template-columns: minmax(0, 1fr) minmax(0, min(32rem, 50%)); align-items: center; gap: clamp(2rem, 5vw, 4rem); }
+}
+
+/* O projeto da Saveiro: a foto grande e a roda por cima do canto dela */
+.trabalho { display: grid; gap: var(--e3); overflow: clip; }
+.trabalho .foto { max-width: 44rem; }
+.trabalho .foto--saveiro { rotate: -0.8deg; }
+.foto--saveiro img { aspect-ratio: 1; object-fit: cover; object-position: 100% 50%; } /* corta a borda da placa coberta */
+.trabalho .foto--roda { max-width: 26rem; rotate: 2deg; }
+.trabalho__texto { display: grid; justify-items: start; align-content: start; gap: var(--e2); }
+.trabalho__texto p { font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.3rem); }
+@media (max-width: 679px) {
+  .trabalho .foto--roda { justify-self: end; width: 62%; margin-top: -4.5rem; grid-row: 2; z-index: 1; }
+  .trabalho .foto--saveiro { grid-row: 1; }
+}
+@media (min-width: 680px) {
+  .trabalho { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .trabalho .foto--saveiro { grid-area: 1 / 1 / 3 / 8; }
+  .trabalho__texto { grid-area: 1 / 8 / 2 / -1; padding-left: var(--e3); }
+  .trabalho .foto--roda { grid-area: 2 / 7 / 3 / 11; align-self: end; margin: 2rem 0 -3rem; z-index: 1; }
+  .trabalho { padding-bottom: calc(clamp(3rem, 7vw, 6.5rem) + 3rem); }
+}
+
+/* --- 4. Sobre ------------------------------------------------------------------------ */
+
+.historia { display: grid; gap: var(--e4) clamp(2rem, 6vw, 6rem); }
+.historia h2 { margin-bottom: var(--e3); }
+.historia__pergunta { margin-bottom: var(--e2); max-width: 24ch; font-size: clamp(1.35rem, 1.1rem + 1.1vw, 2rem); font-weight: 650; line-height: 1.25; text-wrap: balance; }
+.historia__real { font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.3rem); white-space: pre-line; } /* respeita os parágrafos do texto */
+.historia ul { display: grid; gap: 0.5rem; margin-top: var(--e2); }
+.historia li { padding-left: 1.7rem; background: linear-gradient(var(--fita) 0 0) 0 0.45em / 1rem 0.55rem no-repeat; }
+.historia__foto { justify-self: center; rotate: 1.5deg; }
+.historia__foto img { aspect-ratio: 4 / 5; object-fit: cover; }
+.historia__foto .reservado { aspect-ratio: 4 / 5; }
+/* Espaço à espera de uma foto: papel de mascarar */
+.reservado {
+  display: grid; place-items: center; width: 100%; aspect-ratio: 1; padding: var(--e2); border-radius: 2px;
+  background: #d5dbe4; color: #454c5f; font-weight: 600; text-align: center;
+}
+@media (min-width: 680px) { .historia { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: center; } }
+@media (max-width: 679px) { .historia__foto { width: 78%; } }
+
+.ambiente { padding-top: 0; overflow: clip; }
+.ambiente h2 { font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3.4rem); }
+.ambiente__fotos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.6rem 1.4rem; margin-top: 2.8rem; align-items: start; }
+.ambiente__fotos li:nth-child(odd) { rotate: -1.4deg; }
+.ambiente__fotos li:nth-child(even) { rotate: 1.2deg; }
+.ambiente__fotos li:has(img) { grid-column: 1 / -1; }
+.ambiente__fotos li:has(img):nth-child(even) { justify-self: end; }
+.foto__legenda { margin-top: 0.6rem; font-weight: 600; }
+.ambiente__credenciada { margin-top: 3rem; max-width: none; font-size: clamp(1.0625rem, 1rem + 0.5vw, 1.35rem); }
+.ambiente__credenciada span { font-weight: 750; }
+@media (max-width: 859px) { .ambiente__fotos li:has(img) { width: 90%; } }
+@media (min-width: 860px) {
+  .ambiente__fotos { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
+  .ambiente__fotos li:has(img) { grid-column: auto; }
+  .ambiente__fotos li:nth-child(even) { margin-top: 2.5rem; }
+}
+/* Quase quadradas no computador, para as quatro formarem uma fileira */
+@media (min-width: 860px) { .ambiente__fotos img { aspect-ratio: 1; object-fit: cover; } .ambiente__fotos li:nth-child(2) img { object-position: 60% 50%; } }
+
+.lugar { display: grid; background: var(--marinho); color: var(--branco); }
+.lugar__texto { display: grid; align-content: center; gap: var(--e2); padding: clamp(3rem, 6vw, 6rem) var(--margem); }
+.lugar h2 { line-height: 0.95; }
+.lugar h2 span { display: block; font-size: 2.6em; line-height: 0.8; letter-spacing: -0.05em; } /* como o número pintado no muro */
+.lugar__texto p { font-size: clamp(1.1rem, 1rem + 0.6vw, 1.5rem); }
+.lugar__acoes { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: var(--e1); }
+.lugar .botao--contorno:hover { background: var(--branco); border-color: var(--branco); color: var(--marinho); }
+.lugar__mapa { display: block; width: 100%; height: 24rem; border: 0; background: #d5dbe4; }
+@media (min-width: 860px) { .lugar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .lugar__mapa { height: 100%; min-height: 32rem; } }
+
+/* --- 5. Orçamento: a ficha de entrada do carro ------------------------------------------ */
+
+.orcamento { display: grid; gap: var(--e4); align-content: start; }
+.orcamento h2 { font-size: clamp(2.2rem, 1.3rem + 3.6vw, 4.2rem); }
+.orcamento h2 + p { margin-top: var(--e2); max-width: 36ch; }
+.orcamento__direto { display: flex; flex-wrap: wrap; gap: 0 var(--e3); margin-top: var(--e2); }
+.orcamento__direto a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-underline-offset: 0.35em; text-decoration-thickness: 2px; }
+/* No celular a ficha vem logo depois do título; o convite e os contatos ficam embaixo dela */
+@media (max-width: 999px) {
+  .orcamento { gap: 0; }
+  .orcamento__texto { display: contents; }
+  .orcamento .montado, .orcamento .ficha { margin-top: var(--e4); }
+  .orcamento :is(.convite, .orcamento__direto) { order: 1; }
+}
+@media (min-width: 1000px) {
+  .orcamento { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--e5); }
+  .orcamento__texto { position: sticky; top: calc(var(--topo) + 2rem); align-self: start; }
+}
+
+/* Convite para passar na garagem; some quando já existe um carro montado */
+.convite { display: grid; justify-items: start; gap: var(--e2); margin-top: var(--e3); }
+.convite p { max-width: 36ch; }
+
+/* Cartão do carro montado no 3D */
+.montado { position: relative; display: grid; margin-top: var(--e4); background: var(--marinho); color: var(--branco); border-radius: 2px; rotate: -0.7deg; }
+.montado > .fita { position: absolute; left: 50%; top: -0.85rem; z-index: 1; width: 6rem; height: 1.6rem; margin-left: -3rem; rotate: -2deg; }
+.montado img { width: 100%; max-height: 17rem; object-fit: cover; object-position: 50% 0; }
+.montado__dados { padding: 1.1rem 1.2rem 0.6rem; }
+.montado h3 { font-size: 1.25rem; }
+.montado dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 1rem; margin-top: 0.8rem; font-size: 0.95rem; line-height: 1.35; }
+.montado dt { color: var(--fita); font-weight: 650; }
+.montado__tirar { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 650; text-decoration: underline; text-underline-offset: 0.3em; }
+
+.ficha { display: grid; padding: 0 clamp(1.1rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 2.5rem); background: var(--branco); border-radius: 2px; }
+@media (max-width: 599px) { .ficha { margin-inline: calc(var(--margem) * -1); } } /* no celular a ficha vai de borda a borda */
+.ficha__parte { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 0.9rem; padding-block: 1.7rem; border-bottom: 1px solid var(--linha); }
+.ficha legend { float: left; grid-column: 1 / -1; padding: 0; font-size: 1.45rem; font-weight: 800; font-stretch: 120%; line-height: 1.1; letter-spacing: -0.01em; } /* float: põe a legenda dentro da grade, como um título comum */
+.ficha :is(label, legend) span { font-weight: 400; }
+.ficha legend span { display: inline-block; font-size: 1rem; font-stretch: 100%; letter-spacing: 0; color: var(--primer); }
+.campo { position: relative; grid-column: 1 / -1; min-width: 0; }
+.campo--par { grid-column: span 1; }
+.campo--todo { grid-column: 1 / -1; }
+@media (min-width: 640px) { .campo:not(.campo--todo) { grid-column: span 1; } }
+.campo > label, .pergunta > p { display: block; font-weight: 650; }
+.campo > label span { color: var(--primer); }
+.campo :is(input:not([type="file"]), select, textarea) {
+  display: block; width: 100%; min-height: 54px; margin-top: 0.35rem; padding: 0.7rem 0.9rem;
+  border: 1.5px solid var(--primer); border-radius: var(--raio); background-color: var(--branco);
+}
+.campo select {
+  appearance: none; padding-right: 2.6rem; text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 50%, var(--marinho) 50%), linear-gradient(-45deg, transparent 50%, var(--marinho) 50%);
+  background-position: calc(100% - 1.35rem) 52%, calc(100% - 0.95rem) 52%; background-size: 0.42rem 0.42rem; background-repeat: no-repeat;
+}
+.campo select:disabled { background-color: var(--cabine); color: var(--primer); opacity: 1; }
+.campo textarea { resize: vertical; }
+/* Ao levar o foco para um erro, o rótulo e a mensagem também têm de aparecer */
+.ficha :is(input, select, textarea) { scroll-margin-block: 9rem 8rem; }
+.ficha ::placeholder { color: var(--primer); opacity: 0.8; }
+.ficha [aria-invalid="true"] { border-color: var(--vermelho-escuro); border-width: 2px; }
+.campo__erro { margin-top: 0.4rem; color: var(--vermelho-escuro); font-size: 0.95rem; font-weight: 650; }
+.campo__aviso { margin-top: 0.5rem; font-size: 0.95rem; color: var(--primer); }
+.campo__aviso:empty { display: none; }
+
+/* Escolhas de toque: o campo de verdade fica invisível e a etiqueta inteira é o botão.
+   Escolhida, ela vira um pedaço de fita crepe. */
+.pergunta { grid-column: 1 / -1; }
+.escolhas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
+.escolhas--curtas { grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); margin-top: 0.5rem; }
+.ficha__parte > .escolhas label:last-child { grid-column: 1 / -1; } /* "Ainda não sei" não é um serviço: fica numa linha só dele */
+.escolhas label { position: relative; border-radius: var(--raio); cursor: pointer; }
+.escolhas input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.escolhas span { display: grid; place-items: center; min-height: 50px; padding: 0.3rem 0.6rem; border: 1.5px solid var(--primer); border-radius: var(--raio); line-height: 1.15; text-align: center; }
+.ficha .escolhas label > span { font-weight: 550; }
+.escolhas label:hover span { background: var(--cabine); }
+.ficha .escolhas :checked + span { border-color: transparent; background: var(--crepe), var(--fita); clip-path: var(--rasgo); font-weight: 750; }
+.escolhas label:has(:focus-visible) { outline: 3px solid var(--marinho); outline-offset: 2px; }
+@media (min-width: 640px) { .ficha__parte > .escolhas { grid-template-columns: repeat(3, minmax(0, 1fr)); } .escolhas--curtas { max-width: 28rem; } }
+
+/* Miniaturas das fotos escolhidas */
+.fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 0.6rem; margin: 0.6rem 0; }
+.fotos:empty { margin: 0.2rem 0; }
+.fotos li { position: relative; }
+.fotos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px; }
+.fotos button { position: absolute; right: 0.25rem; top: 0.25rem; width: 44px; height: 44px; border: 0; border-radius: var(--raio); background: var(--marinho); color: var(--branco); font-size: 1.4rem; line-height: 1; }
+.campo > label.botao { display: flex; font-weight: 700; }
+#f-fotos:focus-visible ~ label.botao { outline: 3px solid var(--fita); outline-offset: 2px; box-shadow: 0 0 0 2px var(--marinho); }
+
+.ficha__envio { display: grid; gap: 0.7rem; padding-top: 1.7rem; }
+.ficha__envio .botao { min-height: 60px; font-size: 1.2rem; }
+.ficha__envio p { font-size: 0.95rem; color: var(--primer); }
+.ficha__retorno { display: grid; justify-items: start; gap: 0.75rem; margin-top: var(--e3); padding: 1.1rem; background: var(--cabine); }
+.ficha__retorno:empty { display: none; }
+@media (min-width: 640px) { .ficha__envio { grid-template-columns: auto minmax(0, 1fr); align-items: center; } }
+
+/* --- Rodapé ---------------------------------------------------------------------------- */
+
+.rodape { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--e4); padding: var(--e4) var(--margem) calc(var(--e4) + var(--barra)); background: var(--marinho); color: var(--branco); border-top: 1px solid var(--linha-clara); }
+.rodape .letreiro { font-size: clamp(1.6rem, 1.3rem + 1vw, 2.2rem); }
+.rodape small { justify-self: end; margin-top: 0.4rem; font-size: 0.95rem; color: var(--neblina); }
+.rodape address { display: grid; font-style: normal; }
+.rodape address a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; overflow-wrap: anywhere; }
+.rodape address a:hover { text-decoration: underline; text-underline-offset: 0.35em; }
+/* Início e garagem ocupam a tela exata: sem rodapé, a página não rola */
+:root:has(:is(#inicio, #garagem):not(.fora)) .rodape { display: none; }
+
+.sem-script { padding: var(--e3) var(--margem); }
+
+/* Aviso de quem abriu o arquivo com dois cliques (js/site/aviso-arquivo.js) */
+.aviso-arquivo { display: grid; gap: var(--e2); padding: calc(var(--topo) + 4rem) var(--margem) var(--e5); }
+.topo:has(+ .aviso-arquivo) { background: var(--marinho) !important; } /* aqui não há vídeo atrás do letreiro */
+.aviso-arquivo h2 { max-width: 20ch; font-size: 2rem; }
+.aviso-arquivo pre { justify-self: start; max-width: 100%; margin: 0; padding: var(--e2); overflow-x: auto; background: var(--branco); font: inherit; font-weight: 600; }
+
+/* Telas muito largas: as margens crescem e o conteúdo não se espalha demais */
+@media (min-width: 1500px) { :root { --margem: max(4rem, calc((100vw - 1400px) / 2)); } }

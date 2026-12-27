@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Expresso Car: funilaria e pintura em Praia Grande</title>
+  <meta name="description" content="Funilaria, pintura expressa, martelinho de ouro, polimento, insulfilm e estética automotiva no Boqueirão, em Praia Grande. Monte seu carro em 3D e peça o orçamento pelo WhatsApp.">
+  <meta name="theme-color" content="#14162b">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Expresso Car">
+  <meta property="og:title" content="Expresso Car: funilaria e pintura em Praia Grande">
+  <meta property="og:description" content="Monte seu carro em 3D: cor, insulfilm, rodas e altura. Depois peça o orçamento pelo WhatsApp.">
+  <meta property="og:image" content="imagens/compartilhar.jpg">
+  <link rel="icon" href="imagens/icone.svg" type="image/svg+xml">
+  <link rel="preload" href="fontes/saira.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/garagem.css">
+  <script defer src="js/site/aviso-arquivo.js"></script>
+  <script type="module" src="js/site/inicio.js"></script>
+</head>
+<body>
+  <a class="pular" href="#servicos">Ver os serviços</a>
+
+  <!-- MENU: no computador é a barra de cima; no celular, a barra de baixo, perto do polegar.
+       A fita crepe (.menu__marcador) corre até o item escolhido (js/site/telas.js). -->
+  <header class="topo">
+    <a class="letreiro topo__nome" href="#inicio" aria-label="Expresso Car, voltar ao início">
+      <svg viewBox="0 0 200 40" aria-hidden="true"><path d="M3 37C26 21 47 17 67 15C89 2 121 0 141 13C166 15 187 20 197 33"/></svg>
+      <span>EXPRESSO <b>CAR</b></span>
+    </a>
+    <nav class="menu" aria-label="Principal">
+      <span class="menu__marcador fita" hidden></span>
+      <a href="#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Início</span></a>
+      <a href="#garagem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v-3.4c0-.9.6-1.6 1.5-1.8L6 10.5l2-3.7c.3-.5.8-.8 1.3-.8h5.4c.5 0 1 .3 1.3.8l2 3.7 1.5.3c.9.2 1.5.9 1.5 1.8V16H3zM6 10.5h12M5.5 16v2.5M18.5 16v2.5M6.5 13.2h1.5M16 13.2h1.5"/></svg><span>Garagem</span></a>
+      <a href="#servicos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h12v5H4zM16 7.5h4V13h-8v3M10.5 16h3v5h-3z"/></svg><span>Serviços</span></a>
+      <a href="#sobre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c4.5-4.7 6.8-8.2 6.8-11.2a6.8 6.8 0 1 0-13.6 0C5.2 12.8 7.5 16.3 12 21zM12 12.3a2.6 2.6 0 1 0 0-5.2 2.6 2.6 0 0 0 0 5.2z"/></svg><span>Sobre</span></a>
+      <a href="#orcamento"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>Orçamento</span></a>
+    </nav>
+  </header>
+
+  <!-- Cada .tela é um item do menu. Só uma aparece por vez e a troca desliza de lado.
+       Sem JavaScript, elas ficam uma embaixo da outra. -->
+  <main class="telas">
+
+    <!-- 1. INÍCIO: o vídeo cobre a tela e o texto fica por cima (js/site/abertura.js).
+         A imagem aparece primeiro e continua ali se o vídeo não vier. -->
+    <section class="tela inicio" id="inicio" aria-label="Início">
+      <div class="inicio__fundo" id="abertura">
+        <img src="video/abertura.webp" alt="" fetchpriority="high">
+        <video id="abertura-video" muted loop playsinline disablepictureinpicture preload="none" tabindex="-1" aria-hidden="true" hidden></video>
+      </div>
+      <button class="inicio__pausa" id="abertura-pausa" type="button" hidden></button>
+      <div class="inicio__texto">
+        <!-- As letras de "amassado" são amassadas uma a uma no CSS. O leitor de tela
+             lê a frase inteira no primeiro span e pula o desenho. -->
+        <h1>
+          <span class="so-leitor">Entra amassado, sai alinhado.</span>
+          <span aria-hidden="true">Entra <span class="batida"><i>a</i><i>m</i><i>a</i><i>s</i><i>s</i><i>a</i><i>d</i><i>o</i>,</span> <br>sai alinhado.</span>
+        </h1>
+        <div class="inicio__pe">
+          <p>Funilaria, pintura expressa, martelinho, polimento e insulfilm no Boqueirão, em Praia Grande.</p>
+          <div class="inicio__acoes">
+            <a class="botao" href="#garagem">Montar meu carro</a>
+            <a class="botao botao--contorno" href="#orcamento">Pedir orçamento</a>
+          </div>
+          <p class="inicio__credenciada">Oficina credenciada <span data-marca="credenciadas">MSIG, Itaú Seguros, Azul Seguros e Porto Seguro</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GARAGEM 3D: menu no estilo das oficinas de GTA (js/site/garagem.js).
+         As opções vêm de js/site/catalogo.js; o carro, de js/cena3d/garagem.js. -->
+    <section class="tela garagem" id="garagem" aria-labelledby="titulo-garagem">
+      <div class="garagem__palco" id="garagem-palco">
+        <canvas id="garagem-canvas" aria-hidden="true"></canvas>
+        <!-- O 3D lê o retângulo desta caixa para centralizar o carro no espaço livre -->
+        <div class="garagem__area" id="garagem-area"></div>
+        <div class="garagem__espera" id="garagem-espera" role="status">
+          <svg viewBox="0 0 200 40" aria-hidden="true"><path pathLength="100" d="M3 37C26 21 47 17 67 15C89 2 121 0 141 13C166 15 187 20 197 33"/></svg>
+          <p id="garagem-recado">Trazendo o carro para a cabine…</p>
+          <button class="botao" id="garagem-tentar" type="button" hidden>Tentar de novo</button>
+        </div>
+        <p class="garagem__dica" id="garagem-dica" hidden>Arraste para girar o carro</p>
+        <div class="garagem__botoes" id="garagem-botoes" hidden>
+          <button type="button" id="garagem-dentro" aria-pressed="false" hidden>Ver de dentro</button>
+          <button type="button" id="garagem-luz" aria-pressed="false">Apagar a luz</button>
+        </div>
+      </div>
+
+      <div class="garagem__painel">
+        <div class="garagem__faixa">
+          <h2 class="so-leitor" id="titulo-garagem">Garagem 3D: monte seu carro</h2>
+          <a class="letreiro" href="#inicio" aria-label="Expresso Car, voltar ao início">
+            <svg viewBox="0 0 200 40" aria-hidden="true"><path d="M3 37C26 21 47 17 67 15C89 2 121 0 141 13C166 15 187 20 197 33"/></svg>
+            <span>EXPRESSO <b>CAR</b></span>
+          </a>
+        </div>
+        <div class="garagem__abas" id="garagem-abas" role="tablist" aria-label="O que mudar no carro"></div>
+        <div class="garagem__menu" id="garagem-menu" role="tabpanel">
+          <div class="garagem__linha">
+            <p class="garagem__nome" id="garagem-nome"></p>
+            <div class="garagem__grupos" id="garagem-grupos" role="group" aria-label="Parte"></div>
+            <p class="garagem__conta" id="garagem-conta"></p>
+          </div>
+          <div class="garagem__opcoes" id="garagem-opcoes" role="radiogroup" aria-labelledby="garagem-nome"></div>
+          <p class="garagem__descricao" id="garagem-descricao" aria-live="polite"></p>
+        </div>
+        <button class="botao garagem__pedir" id="garagem-pedir" type="button">Quero meu carro assim</button>
+        <p class="garagem__teclas" aria-hidden="true">Setas do teclado: cima e baixo escolhem, lados trocam a parte.</p>
+      </div>
+    </section>
+
+    <!-- 3. SERVIÇOS: as fotos da oficina presas na parede com fita crepe.
+         data-garagem abre o 3D já na categoria certa. -->
+    <div class="tela" id="servicos">
+      <section class="secao servicos" aria-labelledby="titulo-servicos">
+        <h2 id="titulo-servicos">Da batida ao brilho</h2>
+        <p class="servicos__frase">Tudo no mesmo lugar, sem ficar levando o carro de uma oficina para outra.</p>
+
+        <figure class="foto foto--patio"><i class="fita"></i><i class="fita"></i>
+          <img src="imagens/ambiente-patio.webp" width="792" height="420" loading="lazy" alt="Picape branca com a frente batida no pátio da oficina">
+        </figure>
+        <article class="servico servico--funilaria">
+          <h3>Funilaria</h3>
+          <p>A gente desamassa, solda e alinha a lataria antes de a tinta chegar perto.</p>
+          <a href="#garagem" data-garagem="reparo">Ver o antes e depois no 3D</a>
+        </article>
+        <article class="servico servico--martelinho">
+          <h3>Martelinho de ouro</h3>
+          <p>Amassado pequeno sai por dentro da lata, e a pintura original fica.</p>
+          <a href="#garagem" data-garagem="reparo">Ver no 3D</a>
+        </article>
+
+        <article class="servico servico--pintura">
+          <h3>Pintura expressa</h3>
+          <p>Fita e plástico no que não vai ser pintado. Tinta só onde precisa, no tom do resto do carro.</p>
+          <a href="#garagem" data-garagem="pintura">Trocar a cor no 3D</a>
+        </article>
+        <figure class="foto foto--pintura"><i class="fita"></i><i class="fita"></i>
+          <img src="imagens/servico-pintura.webp" width="792" height="904" loading="lazy" alt="Frente de um carro branco coberta com plástico e fita crepe amarela, pronta para a pintura">
+        </figure>
+
+        <figure class="foto foto--politriz"><i class="fita"></i>
+          <img src="imagens/servico-politriz.webp" width="792" height="780" loading="lazy" alt="Politriz passando na lateral de um carro branco, com os vidros contornados de fita">
+        </figure>
+        <figure class="foto foto--polimento"><i class="fita"></i>
+          <img src="imagens/servico-polimento.webp" width="792" height="908" loading="lazy" alt="Politriz no para-lama, com a porta já refletindo a oficina">
+        </figure>
+        <article class="servico servico--polimento">
+          <h3>Polimento</h3>
+          <p>Tira risco fino e marca de lavagem, e o brilho da pintura volta.</p>
+          <a href="#garagem" data-garagem="reparo">Ver no 3D</a>
+        </article>
+        <article class="servico servico--estetica">
+          <h3>Estética automotiva</h3>
+          <p>O trato final, para o carro sair com cara de bem cuidado.</p>
+        </article>
+      </section>
+
+      <!-- INSULFILM: as amostras são tiras escuras de verdade sobre a foto. Tocar numa
+           delas abre a garagem com aquela película no carro. Criadas em js/site/servicos.js -->
+      <section class="secao insulfilm" aria-labelledby="titulo-insulfilm">
+        <div class="servico">
+          <h3 id="titulo-insulfilm">Insulfilm</h3>
+          <p>O número é a luz que passa: G20 deixa passar 20%. Toque numa tira para ver no 3D, com gente dentro do carro.</p>
+          <p class="insulfilm__lei">Para-brisa e portas da frente: a lei exige pelo menos 70% de luz.</p>
+          <a href="#garagem" data-garagem="insulfilm">Ver no 3D</a>
+        </div>
+        <div class="tiras" id="tiras" role="group" aria-label="Películas"></div>
+      </section>
+
+      <section class="secao trabalho" aria-labelledby="titulo-trabalho">
+        <figure class="foto foto--saveiro"><i class="fita"></i>
+          <img src="imagens/trabalho-saveiro.webp" width="1200" height="1096" loading="lazy" alt="Saveiro cinza na oficina, com rodas escuras de detalhe polido">
+        </figure>
+        <div class="trabalho__texto">
+          <h2 id="titulo-trabalho">Saveiro cinza</h2>
+          <p>Projeto feito junto com a No Batente Suspensões.</p>
+          <a class="botao" href="#garagem" data-garagem="carro" data-carro="picape">Montar uma picape</a>
+        </div>
+        <figure class="foto foto--roda"><i class="fita"></i><i class="fita"></i>
+          <img src="imagens/trabalho-roda.webp" width="1000" height="1109" loading="lazy" alt="Roda dianteira da Saveiro cinza de perto">
+        </figure>
+      </section>
+    </div>
+
+    <!-- 4. SOBRE: texto, foto do dono e fotos do ambiente vêm de conteudo/oficina.json.
+         Enquanto "sobre" está vazio, aparece o convite para o dono personalizar. -->
+    <div class="tela" id="sobre">
+      <section class="secao historia" aria-labelledby="titulo-sobre">
+        <div class="historia__texto">
+          <h2 id="titulo-sobre">Sobre nós</h2>
+          <p class="historia__real" data-marca="sobre" hidden></p>
+          <div id="historia-convite">
+            <p class="historia__pergunta">Como você quer que a história da sua empresa seja contada?</p>
+            <p>Este espaço é seu. Personalize com o que faz da sua oficina única:</p>
+            <ul>
+              <li>Como e quando tudo começou</li>
+              <li>Quem cuida dos carros</li>
+              <li>O que os clientes mais elogiam</li>
+            </ul>
+          </div>
+        </div>
+        <div class="foto historia__foto" id="historia-foto"><i class="fita"></i><i class="fita"></i><p class="reservado">Sua foto</p></div>
+      </section>
+
+      <section class="secao ambiente" aria-labelledby="titulo-ambiente">
+        <h2 id="titulo-ambiente">A oficina por dentro e por fora</h2>
+        <ul class="ambiente__fotos" id="ambiente"></ul>
+        <p class="ambiente__credenciada">Oficina credenciada <span data-marca="credenciadas">MSIG, Itaú Seguros, Azul Seguros e Porto Seguro</span></p>
+      </section>
+
+      <section class="lugar" aria-labelledby="titulo-lugar">
+        <div class="lugar__texto">
+          <h2 id="titulo-lugar">Rua Acre, <span>21</span></h2>
+          <p>Boqueirão, Praia Grande, SP</p>
+          <div class="lugar__acoes">
+            <a class="botao" data-marca="maps" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Rua%20Acre%2C%2021%2C%20Boqueir%C3%A3o%2C%20Praia%20Grande%2C%20SP">Abrir no Google Maps</a>
+            <a class="botao botao--contorno" data-marca="waze" target="_blank" rel="noopener" href="https://waze.com/ul?q=Rua%20Acre%2C%2021%2C%20Boqueir%C3%A3o%2C%20Praia%20Grande%2C%20SP&amp;navigate=yes">Abrir no Waze</a>
+          </div>
+        </div>
+        <iframe class="lugar__mapa" id="mapa" title="Mapa da Expresso Car na Rua Acre, 21, Boqueirão, Praia Grande" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" src="https://www.google.com/maps?q=Rua%20Acre%2C%2021%2C%20Boqueir%C3%A3o%2C%20Praia%20Grande%2C%20SP&amp;z=17&amp;output=embed"></iframe>
+      </section>
+    </div>
+
+    <!-- 5. ORÇAMENTO: o formulário não grava nada, só monta a mensagem do WhatsApp -->
+    <section class="tela secao orcamento" id="orcamento" aria-labelledby="titulo-orcamento">
+      <div class="orcamento__texto">
+        <h2 id="titulo-orcamento">Peça seu orçamento</h2>
+        <p>Só marca, modelo, serviço e nome são obrigatórios. O pedido vai pronto para o nosso WhatsApp.</p>
+        <!-- Cartão do carro montado na garagem (js/site/carro-montado.js) -->
+        <div class="montado" id="montado" hidden></div>
+        <div class="convite" id="sem-montado">
+          <p>Quer mostrar como imagina? Monte o carro no 3D e a imagem vai junto no pedido.</p>
+          <a class="botao botao--contorno" href="#garagem">Montar meu carro</a>
+        </div>
+        <div class="orcamento__direto">
+          <a data-marca="whatsapp" target="_blank" rel="noopener" href="https://wa.me/5513997475360">Chamar no WhatsApp</a>
+          <a data-marca="instagram" target="_blank" rel="noopener" href="https://www.instagram.com/expressocar_funilaria/">@expressocar_funilaria</a>
+        </div>
+      </div>
+
+      <form class="ficha" id="formulario" novalidate>
+        <fieldset class="ficha__parte">
+          <legend>O carro</legend>
+          <p class="campo campo--todo campo__aviso" id="aviso-veiculos" role="status" hidden></p>
+          <div class="campo">
+            <label for="f-marca">Marca</label>
+            <select id="f-marca" name="marca" required aria-describedby="erro-marca"><option value="">Carregando…</option></select>
+            <p class="campo__erro" id="erro-marca" hidden>Escolha a marca.</p>
+          </div>
+          <div class="campo" id="campo-modelo">
+            <label for="f-modelo">Modelo</label>
+            <select id="f-modelo" name="modelo" required disabled aria-describedby="erro-modelo"><option value="">Escolha a marca antes</option></select>
+            <p class="campo__erro" id="erro-modelo" hidden>Escolha o modelo.</p>
+          </div>
+          <div class="campo" id="campo-outra-marca" hidden>
+            <label for="f-outra-marca">Qual marca?</label>
+            <input id="f-outra-marca" name="outraMarca" maxlength="40" autocomplete="off" required aria-describedby="erro-outra-marca">
+            <p class="campo__erro" id="erro-outra-marca" hidden>Escreva a marca.</p>
+          </div>
+          <div class="campo" id="campo-outro-modelo" hidden>
+            <label for="f-outro-modelo">Qual modelo?</label>
+            <input id="f-outro-modelo" name="outroModelo" maxlength="60" autocomplete="off" required aria-describedby="erro-outro-modelo">
+            <p class="campo__erro" id="erro-outro-modelo" hidden>Escreva o modelo.</p>
+          </div>
+          <div class="campo campo--par">
+            <label for="f-ano">Ano</label>
+            <input id="f-ano" name="ano" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="2020" aria-describedby="erro-ano">
+            <p class="campo__erro" id="erro-ano" hidden>Use os 4 números do ano.</p>
+          </div>
+          <div class="campo campo--par">
+            <label for="f-km">Km rodados</label>
+            <input id="f-km" name="km" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="45.000">
+          </div>
+        </fieldset>
+
+        <fieldset class="ficha__parte" id="servicos-pedidos" aria-describedby="erro-servicos">
+          <legend>O que ele precisa <span>(pode marcar vários)</span></legend>
+          <div class="escolhas campo--todo">
+            <label><input type="checkbox" name="servico" value="Funilaria"><span>Funilaria</span></label>
+            <label><input type="checkbox" name="servico" value="Pintura"><span>Pintura</span></label>
+            <label><input type="checkbox" name="servico" value="Martelinho de ouro"><span>Martelinho</span></label>
+            <label><input type="checkbox" name="servico" value="Polimento"><span>Polimento</span></label>
+            <label><input type="checkbox" name="servico" value="Insulfilm"><span>Insulfilm</span></label>
+            <label><input type="checkbox" name="servico" value="Estética automotiva"><span>Estética</span></label>
+            <label><input type="checkbox" name="servico" value="Ainda não sei"><span>Ainda não sei</span></label>
+          </div>
+          <p class="campo__erro campo--todo" id="erro-servicos" hidden>Marque pelo menos um serviço.</p>
+        </fieldset>
+
+        <fieldset class="ficha__parte ficha__parte--perguntas">
+          <legend>Histórico</legend>
+          <div class="pergunta" role="radiogroup" aria-labelledby="p-revisao">
+            <p id="p-revisao">A revisão está em dia?</p>
+            <div class="escolhas escolhas--curtas">
+              <label><input type="radio" name="revisao" value="Sim"><span>Sim</span></label>
+              <label><input type="radio" name="revisao" value="Não"><span>Não</span></label>
+              <label><input type="radio" name="revisao" value="Não sei"><span>Não sei</span></label>
+            </div>
+          </div>
+          <div class="pergunta" role="radiogroup" aria-labelledby="p-mexido">
+            <p id="p-mexido">A lataria ou a pintura já foi mexida?</p>
+            <div class="escolhas escolhas--curtas">
+              <label><input type="radio" name="mexido" value="Não"><span>Não</span></label>
+              <label><input type="radio" name="mexido" value="Sim"><span>Sim</span></label>
+              <label><input type="radio" name="mexido" value="Não sei"><span>Não sei</span></label>
+            </div>
+          </div>
+          <div class="campo campo--todo" id="campo-feito" hidden>
+            <label for="f-feito">O que já foi feito?</label>
+            <textarea id="f-feito" name="feito" rows="2" maxlength="300"></textarea>
+          </div>
+          <div class="pergunta" role="radiogroup" aria-labelledby="p-seguro">
+            <p id="p-seguro">Vai pelo seguro?</p>
+            <div class="escolhas escolhas--curtas">
+              <label><input type="radio" name="pagamento" value="Particular"><span>Particular</span></label>
+              <label><input type="radio" name="pagamento" value="Seguro"><span>Pelo seguro</span></label>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="ficha__parte">
+          <legend>Para fechar</legend>
+          <div class="campo campo--todo">
+            <label for="f-obs">Observações <span>(opcional)</span></label>
+            <textarea id="f-obs" name="observacoes" rows="3" maxlength="900" placeholder="Ex.: raspou a porta direita no portão"></textarea>
+          </div>
+          <div class="campo campo--todo">
+            <label for="f-fotos">Fotos do carro <span>(opcional, até 8)</span></label>
+            <!-- O campo de arquivo fica invisível; quem aparece é o rótulo em forma de botão -->
+            <input class="so-leitor" id="f-fotos" type="file" accept="image/*" multiple>
+            <ul class="fotos" id="fotos"></ul>
+            <label class="botao botao--contorno" for="f-fotos">Adicionar fotos</label>
+            <p class="campo__aviso" id="aviso-fotos" role="status"></p>
+          </div>
+          <div class="campo campo--todo">
+            <label for="f-nome">Seu nome completo</label>
+            <input id="f-nome" name="nome" autocomplete="name" autocapitalize="words" maxlength="80" required aria-describedby="erro-nome">
+            <p class="campo__erro" id="erro-nome" hidden>Escreva seu nome e sobrenome.</p>
+          </div>
+        </fieldset>
+
+        <div class="ficha__envio">
+          <button class="botao" id="enviar" type="submit" disabled>Enviar no WhatsApp</button>
+          <p>Este site não guarda nada. Seu nome, os dados do carro e as fotos vão para a oficina pelo WhatsApp.</p>
+        </div>
+        <div class="ficha__retorno" id="retorno" role="status"></div>
+      </form>
+    </section>
+  </main>
+  <script src="js/site/tela-inicial.js"></script>
+
+  <footer class="rodape">
+    <div class="letreiro">
+      <svg viewBox="0 0 200 40" aria-hidden="true"><path d="M3 37C26 21 47 17 67 15C89 2 121 0 141 13C166 15 187 20 197 33"/></svg>
+      <span>EXPRESSO <b>CAR</b></span>
+      <small>Funilaria e Pintura</small>
+    </div>
+    <address>
+      <a data-marca="maps" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=Rua%20Acre%2C%2021%2C%20Boqueir%C3%A3o%2C%20Praia%20Grande%2C%20SP" data-texto="endereco">Rua Acre, 21, Boqueirão, Praia Grande, SP</a>
+      <a data-marca="whatsapp" target="_blank" rel="noopener" href="https://wa.me/5513997475360" data-texto="telefone">(13) 99747-5360</a>
+      <a data-marca="instagram" target="_blank" rel="noopener" href="https://www.instagram.com/expressocar_funilaria/">@expressocar_funilaria</a>
+    </address>
+  </footer>
+
+  <noscript><p class="sem-script">Para montar o carro em 3D e pedir o orçamento por aqui, ative o JavaScript do navegador.</p></noscript>
+</body>
+</html>
