@@ -32,7 +32,7 @@ export class Acabamento {
 
   /** Recebe o tempo entre dois quadros seguidos. Devolve true se desceu de nível. */
   medir(ms) {
-    if (this.#nivel === NIVEIS.length - 1 || ms > 250) return false;
+    if (this.#nivel === NIVEIS.length - 1) return false;
     this.#tempos.push(ms);
     if (this.#tempos.length < AMOSTRA) return false;
     const mediana = this.#tempos.sort((a, b) => a - b)[AMOSTRA >> 1]; // um engasgo isolado não conta

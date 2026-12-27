@@ -4,6 +4,7 @@
 import { ACABAMENTOS, ALTURAS, AROS, CARROS, CORES, CORES_RODA, ESTADO_INICIAL, PELICULAS, PELICULAS_FRENTE, PNEUS, REPAROS, RODAS } from "./catalogo.js";
 import * as amostra from "./amostras.js";
 import { guardarCarro } from "./carro-montado.js";
+import { aproveitarEscolhas } from "./orcamento.js";
 import { criar, porId } from "./dom.js";
 import { fimDaTroca, irPara, telaAberta } from "./telas.js";
 
@@ -49,6 +50,7 @@ const botaoDentro = porId("garagem-dentro"), botaoLuz = porId("garagem-luz"), te
 
 const estado = { ...ESTADO_INICIAL };
 let categoria = CATEGORIAS[0], grupo = categoria.grupos[0];
+const mexidos = new Set(); // campos que a pessoa escolheu de propósito: o orçamento marca só o serviço deles
 let cena = null, carregando = false, tentativas = 0;
 
 /* Muda o estado e avisa o 3D. Antes de o 3D chegar, a escolha fica guardada. */
@@ -86,6 +88,7 @@ function marcarOpcao(focar = false) {
 
 function escolher(indice, focar) {
   const { valor } = grupo.opcoes[indice];
+  mexidos.add(grupo.campo);
   if (valor !== estado[grupo.campo]) aplicar({ [grupo.campo]: valor });
   marcarOpcao(focar);
 }
@@ -230,6 +233,7 @@ async function pedirAssim({ currentTarget: botao }) {
     let foto = null;
     try { foto = cena && recortarFoto(); } catch (erro) { console.error("O 3D não deixou fotografar:", erro); }
     await guardarCarro(estado, foto);
+    aproveitarEscolhas(CARROS.find((c) => c.valor === estado.carro), mexidos);
   } finally {
     botao.disabled = false;
   }
@@ -240,6 +244,7 @@ async function pedirAssim({ currentTarget: botao }) {
 
 /** Abre a tela já numa categoria, com alguma escolha feita (usado pela tela Serviços) */
 export function abrirNaGaragem(id, mudancas = {}) {
+  Object.keys(mudancas).forEach((campo) => mexidos.add(campo));
   aplicar(mudancas);
   abrirCategoria(CATEGORIAS.find((c) => c.id === id) ?? CATEGORIAS[0]);
   irPara("garagem");

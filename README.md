@@ -53,13 +53,14 @@ docs/time/              combinados do time de agentes
 
 ## Refazer os modelos 3D
 
-Os dois carros são desenho nosso, feitos em código e **inspirados** no T-Cross e na Strada. Não são cópias nem têm marca.
+Os cinco carros (hatch, sedã, SUV, picape e compacto) são desenho nosso, feitos em código e **inspirados** em carros
+comuns no Brasil. Não são cópias nem têm marca.
 
 ```bash
 cd ferramentas && npm install && pip install manifold3d scikit-image trimesh numpy
-cd carros && python modelar.py suv suv.glb && python rodas.py rodas.glb && cd ..
+cd carros && python modelar.py suv suv.glb && python rodas.py . && cd ..
 node otimizar.mjs carros/suv.glb ../site/modelos/suv.glb 0.0007
-node otimizar.mjs carros/rodas.glb ../site/modelos/rodas.glb 0.0004 --separadas
+node otimizar.mjs carros/roda_turbina.glb ../site/modelos/roda_turbina.glb 0.0004 --separadas   # e as outras rodas e o freio
 # pessoas: python pessoas.py avatar.fbx texturas pessoa.glb && node pessoas.mjs pessoa.glb ../site/modelos/motorista.glb 0.6
 ```
 

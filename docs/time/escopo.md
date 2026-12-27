@@ -61,7 +61,7 @@ export async function criarGaragem(canvas, estadoInicial, areaLivre) // areaLivr
 }
 // estado:
 {
-  carro: "suv" | "picape",
+  carro: "hatch" | "seda" | "suv" | "picape" | "popular",
   cor: "#rrggbb", acabamento: "metalico" | "solido" | "perolizado" | "fosco",
   pelicula: 100 | 70 | 50 | 35 | 20 | 5,        // quanta luz passa atrás; 100 = sem película
   peliculaFrente: 100 | 70,                     // para-brisa e portas da frente

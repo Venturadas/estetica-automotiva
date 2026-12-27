@@ -24,12 +24,13 @@ const antes = contar();
    contorno, mas entorta o reflexo. Aqui a direção da superfície também conta como erro. */
 function simplificarReflexo() {
   for (const malha of documento.getRoot().listMeshes()) for (const parte of malha.listPrimitives()) {
-    const brilha = /pintura|vidro|preto_brilhante/.test(parte.getMaterial().getName());
+    const nome = parte.getMaterial().getName();
+    const brilha = /pintura|vidro|preto_brilhante/.test(nome);
     const posicoes = parte.getAttribute("POSITION").getArray(), normais = parte.getAttribute("NORMAL").getArray();
     const indices = new Uint32Array(parte.getIndices().getArray());
     const peso = brilha ? 0.012 : 0.003;
     const [novos] = MeshoptSimplifier.simplifyWithAttributes(
-      indices, posicoes, 3, normais, 3, [peso, peso, peso], null, 0, Number(erro), ["ErrorAbsolute"]);
+      indices, posicoes, 3, normais, 3, [peso, peso, peso], null, 0, nome === "vao" ? 0.0015 : Number(erro), ["ErrorAbsolute"]);
     parte.getIndices().setArray(novos);
     compactPrimitive(parte); // joga fora os pontos que sobraram
   }

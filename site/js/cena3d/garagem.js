@@ -36,7 +36,27 @@ const CARROS = {
     motorista: { quadril: ponto(0.36, 0.69, -1.40), volante: ponto(0.36, 0.985, -0.90), tamanho: 0.94 },
     passageiro: { quadril: ponto(0.36, 0.65, -1.86), tamanho: 0.88 },
   },
+  hatch: {
+    frente: 0.82, tras: -3.19, largura: 0.86, altura: 1.48, entreEixos: 2.55, raio: 0.310, bitola: 0.745,
+    cabine: [-0.62, -2.90], cabeca: ponto(-0.36, 1.065, -1.64),
+    motorista: { quadril: ponto(0.36, 0.595, -1.54), volante: ponto(0.36, 0.890, -1.00), tamanho: 0.92 },
+    passageiro: { quadril: ponto(0.36, 0.555, -2.22), tamanho: 0.84 },
+  },
+  seda: {
+    frente: 0.90, tras: -3.68, largura: 0.88, altura: 1.46, entreEixos: 2.70, raio: 0.322, bitola: 0.765,
+    cabine: [-0.70, -3.00], cabeca: ponto(-0.36, 1.055, -1.72),
+    motorista: { quadril: ponto(0.36, 0.585, -1.62), volante: ponto(0.36, 0.880, -1.08), tamanho: 0.92 },
+    passageiro: { quadril: ponto(0.36, 0.545, -2.44), tamanho: 0.82 },
+  },
+  popular: {
+    frente: 0.70, tras: -2.84, largura: 0.81, altura: 1.52, entreEixos: 2.31, raio: 0.292, bitola: 0.697,
+    cabine: [-0.52, -2.55], cabeca: ponto(-0.36, 1.10, -1.46),
+    motorista: { quadril: ponto(0.36, 0.63, -1.36), volante: ponto(0.36, 0.925, -0.83), tamanho: 0.92 },
+    passageiro: { quadril: ponto(0.36, 0.59, -1.96), tamanho: 0.84 },
+  },
 };
+
+const DENTRO = new Set(["interior", "banco", "volante", "tela"]);
 
 const calmo = matchMedia("(prefers-reduced-motion: reduce)");
 const suave = (t) => t * t * (3 - 2 * t);
@@ -49,15 +69,16 @@ export async function criarGaragem(canvas, estadoInicial, areaLivre) {
 
   const estado = { ...estadoInicial };
   const materiais = criarMateriais();
-  const [modeloRodas, modeloMotorista, modeloPassageiro] = await Promise.all([
-    carregarModelo("rodas"), carregarModelo("motorista"), carregarModelo("passageiro"), carregarModelo(estado.carro),
+  const [modeloFreio, modeloRoda, modeloMotorista, modeloPassageiro] = await Promise.all([
+    carregarModelo("freio"), carregarModelo(`roda_${estado.roda}`), carregarModelo("motorista"), carregarModelo("passageiro"), carregarModelo(estado.carro),
     document.fonts?.load('800 60px "Saira"').catch(() => {}), // o letreiro e o pneu usam a fonte do site
   ]);
 
   const cena = new Scene();
   const cabine = criarCabine(renderizador);
   const pintura = criarPintura(estado.cor, estado.acabamento, estado.reparo);
-  const rodas = criarRodas(modeloRodas, materiais);
+  const rodas = criarRodas(modeloFreio, materiais);
+  rodas.guardar(modeloRoda);
   const motorista = criarOcupante(modeloMotorista);
   const passageiro = criarOcupante(modeloPassageiro);
   const carroceria = new Group(); // desce com a suspensão; as rodas não
@@ -65,6 +86,7 @@ export async function criarGaragem(canvas, estadoInicial, areaLivre) {
 
   const visao = criarCamera(canvas, areaLivre, { aoMexer: () => acordar() });
   const { camera } = visao;
+  camera.layers.enable(1);
 
   /* ---------- Animações com começo e fim ---------- */
   const andando = new Map();
@@ -123,6 +145,8 @@ export async function criarGaragem(canvas, estadoInicial, areaLivre) {
     });
     carroceria.clear();
     carroceria.add(modelo, modeloMotorista, modeloPassageiro);
+    // Camada 1: o que está dentro do carro. O reflexo do piso não desenha, porque nem se vê
+    carroceria.traverse((o) => { if (o.isMesh && (o.isSkinnedMesh || DENTRO.has(o.userData.material))) o.layers.set(1); });
     motorista.sentar(medidas.motorista);
     passageiro.sentar(medidas.passageiro);
     pintura.medirCabine(medidas.cabine);
@@ -138,10 +162,21 @@ export async function criarGaragem(canvas, estadoInicial, areaLivre) {
     const minha = ++vez;
     const pedido = carregarModelo(estado.carro);
     levar("luz", 0, 260, iluminar);
-    const [modelo] = await Promise.all([pedido, new Promise((ok) => setTimeout(ok, calmo.matches ? 0 : 280))]);
+    const [modelo] = await Promise.all([pedido, carregarModelo(`roda_${estado.roda}`), new Promise((ok) => setTimeout(ok, calmo.matches ? 0 : 280))]);
     if (minha !== vez) return; // a pessoa já escolheu outro
     vestirCarro(modelo);
     levar("luz", 1, 420, iluminar);
+  }
+
+  /* Cada roda só baixa quando é escolhida */
+  let vezDaRoda = 0;
+  async function trocarRoda() {
+    const minha = ++vezDaRoda;
+    rodas.guardar(await carregarModelo(`roda_${estado.roda}`));
+    if (minha !== vezDaRoda) return; // a pessoa já escolheu outra
+    rodas.montar(CARROS[estado.carro], estado);
+    const de = vivo.giro;
+    animar("giro", 900, (t) => { vivo.giro = de + (1 - (1 - t) ** 3) * Math.PI * 1.2; });
   }
 
   function repintar() {
@@ -158,17 +193,11 @@ export async function criarGaragem(canvas, estadoInicial, areaLivre) {
     Object.assign(estado, mudancas);
     if (tinta) repintar();
     if (vidro) escurecerVidros();
-    if (roda) {
-      rodas.montar(CARROS[estado.carro], estado);
-      const de = vivo.giro;
-      animar("giro", 900, (t) => { vivo.giro = de + (1 - (1 - t) ** 3) * Math.PI * 1.2; });
-    }
     if (altura) levar("altura", estado.altura, 700);
     if (noite) levar("noite", estado.noite ? 1 : 0, 800, iluminar);
     if (dentro) visao.entrar(estado.dentro);
-    const troca = carro ? trocarCarro() : Promise.resolve();
     acordar();
-    return troca; // se o arquivo do carro não baixar, a tela fica sabendo
+    return Promise.all([carro && trocarCarro(), roda && trocarRoda()]); // se um arquivo não baixar, a tela fica sabendo
   }
 
   function focar(categoria) {
@@ -267,7 +296,15 @@ export async function criarGaragem(canvas, estadoInicial, areaLivre) {
   iluminar();
   visao.focar("carro", false);
   if (estado.dentro) visao.entrar(true);
-  await renderizador.compileAsync(cena, camera); // prepara antes de mostrar, sem congelar a página
+  // Prepara os programas da placa de vídeo antes de mostrar, sem congelar a página: uma vez
+  // para a tela e outra para a imagem do reflexo, que usa versões diferentes
+  await renderizador.compileAsync(cena, camera);
+  const ensaio = new WebGLRenderTarget(1, 1, { type: HalfFloatType });
+  renderizador.setRenderTarget(ensaio);
+  const reflexoPronto = renderizador.compileAsync(cena, camera);
+  renderizador.setRenderTarget(null);
+  await reflexoPronto;
+  ensaio.dispose();
   antes = performance.now();
   redimensionar();
 

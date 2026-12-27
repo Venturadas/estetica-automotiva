@@ -53,9 +53,11 @@ function texturaDoPneu(tipo) {
   return t;
 }
 
-export function criarRodas(modelo, materiais) {
+/* freio: modelo com o disco e a pinça, iguais em todas as rodas */
+export function criarRodas(freio, materiais) {
   const pecas = {};
-  modelo.traverse((o) => { if (o.isMesh) pecas[o.name] = o; });
+  const guardar = (modelo) => modelo.traverse((o) => { if (o.isMesh) pecas[o.name] = o; });
+  guardar(freio);
   const texturas = {};
   const grupo = new Group();
 
@@ -78,6 +80,7 @@ export function criarRodas(modelo, materiais) {
   let medidas, geometria;
   return {
     grupo,
+    guardar, // recebe o modelo de uma roda que acabou de baixar
     /* carro: { entreEixos, raio, bitola } */
     montar(carro, { roda, aro, pneu, corRoda }) {
       medidas = carro;

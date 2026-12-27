@@ -336,6 +336,11 @@ html { overflow-y: scroll; } /* barra de rolagem sempre presente: trocar de tela
 .montado dt { color: var(--fita); font-weight: 650; }
 .montado__tirar { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 650; text-decoration: underline; text-underline-offset: 0.3em; }
 
+/* Carros parecidos com o da garagem: um toque preenche marca e modelo */
+.sugestoes__lista { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.sugestoes button { min-height: 44px; padding: 0 1rem; border: 1.5px solid var(--marinho); border-radius: 2px; background: none; color: var(--marinho); font-weight: 650; }
+.sugestoes button[aria-pressed="true"] { background: var(--marinho); color: var(--branco); }
+
 .ficha { display: grid; padding: 0 clamp(1.1rem, 3vw, 2.5rem) clamp(1.5rem, 3vw, 2.5rem); background: var(--branco); border-radius: 2px; }
 @media (max-width: 599px) { .ficha { margin-inline: calc(var(--margem) * -1); } } /* no celular a ficha vai de borda a borda */
 .ficha__parte { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 0.9rem; padding-block: 1.7rem; border-bottom: 1px solid var(--linha); }

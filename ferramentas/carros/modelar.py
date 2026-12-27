@@ -1,10 +1,9 @@
 """
-CARROS: descreve a carroceria do SUV e da picape e gera os arquivos .glb do site.
+CARROS: descreve a carroceria de cada carro da garagem e gera os arquivos .glb do site.
 
-    python modelar.py suv     ->  suv.glb
-    python modelar.py picape  ->  picape.glb
+    python modelar.py suv suv.glb        (ou picape, hatch, seda, popular)
 
-As proporções seguem o T-Cross e a Strada cabine dupla, os dois muito comuns no Brasil,
+As proporções seguem carros muito comuns no Brasil (T-Cross, Strada, Onix, Corolla e Mobi),
 mas o desenho é próprio e sem marcas. As funções de geometria estão em solido.py.
 """
 import sys
@@ -44,6 +43,34 @@ PICAPE = dict(
     cacamba=(2.24, 1.105),            # onde começa e a altura da borda
 )
 
+HATCH = dict(
+    entre_eixos=2.55, frente=-0.82, tras=3.19, raio_roda=0.310, arco=0.352, vao_livre=0.165, ombro=0.70, bico=0.47,
+    capo=(-0.72, 0.850, 0.38, 0.985), parabrisa=((0.27, 0.975), (1.12, 1.420)),
+    teto=(1.50, 1.465, 0.105, 0.062), vidro_tras=((2.66, 1.385), (3.09, 0.96)),
+    cintura=(0.915, 0.020),
+    perfil=[(-0.80, 0.790), (-0.62, 0.842), (-0.50, 0.856), (-0.42, 0.851), (-0.29, 0.842), (-0.16, 0.848), (-0.080, 0.868), (-0.03, 0.856), (0.0, 0.842)],
+    vidro_inclina=(0.832, 0.36, 0.20), afina=(0.075, 0.075),
+)
+
+SEDA = dict(
+    entre_eixos=2.70, frente=-0.90, tras=3.68, raio_roda=0.322, arco=0.362, vao_livre=0.160, ombro=0.70, bico=0.45,
+    capo=(-0.80, 0.815, 0.44, 0.975), parabrisa=((0.33, 0.965), (1.26, 1.405)),
+    teto=(1.70, 1.450, 0.095, 0.055), vidro_tras=((2.52, 1.375), (3.13, 1.030)),
+    porta_malas=1.040,                # altura da tampa, atrás do vidro
+    cintura=(0.905, 0.018),
+    perfil=[(-0.78, 0.800), (-0.62, 0.856), (-0.50, 0.872), (-0.42, 0.867), (-0.28, 0.858), (-0.15, 0.866), (-0.075, 0.886), (-0.03, 0.873), (0.0, 0.858)],
+    vidro_inclina=(0.848, 0.38, 0.22), afina=(0.070, 0.050),
+)
+
+POPULAR = dict(
+    entre_eixos=2.31, frente=-0.70, tras=2.84, raio_roda=0.292, arco=0.334, vao_livre=0.170, ombro=0.70, bico=0.50,
+    capo=(-0.61, 0.900, 0.30, 1.020), parabrisa=((0.20, 1.010), (0.90, 1.460)),
+    teto=(1.35, 1.510, 0.120, 0.028), vidro_tras=((2.44, 1.440), (2.74, 1.00)),
+    cintura=(0.945, 0.022),
+    perfil=[(-0.80, 0.752), (-0.62, 0.796), (-0.50, 0.808), (-0.42, 0.803), (-0.29, 0.796), (-0.16, 0.802), (-0.080, 0.818), (-0.03, 0.806), (0.0, 0.794)],
+    vidro_inclina=(0.784, 0.27, 0.14), afina=(0.060, 0.045),
+)
+
 
 # ==========================================================================
 # 2. A LATARIA COMO FUNÇÃO
@@ -72,7 +99,7 @@ def criar_forma(c):
         w = w - c["afina"][0] * np.maximum(0.25 - y, 0) ** 2 - c["afina"][1] * np.maximum(y - comprimento + 0.35, 0) ** 2
         # Para-lamas levemente musculosos em cima de cada roda
         for eixo in (0.0, comprimento):
-            w = w + 0.013 * np.exp(-((y - eixo) / 0.42) ** 2 - ((z - 0.78) / 0.20) ** 2)
+            w = w + 0.013 * np.exp(-((y - eixo) / 0.42) ** 2 - ((z - c.get("ombro", 0.78)) / 0.20) ** 2)
         return w
 
     def f(x, y, z):
@@ -81,6 +108,8 @@ def criar_forma(c):
         y0, z0, y1, z1 = c["capo"]
         t = np.clip((y1 - y) / (y1 - y0), 0, 1.4)
         capo = z - (z1 - (z1 - z0) * t ** 1.7) + 0.045 * (ax / 0.8) ** 2.4 - 0.011 * (1 - degrau(0.44, 0.56, ax)) * degrau(0.0, 0.25, t)
+        if "porta_malas" in c:  # atrás do vidro, a mesma superfície vira a tampa do porta-malas
+            capo = np.where(y > 2.0, z - c["porta_malas"] + 0.10 * np.maximum(3.35 - y, 0) ** 2 + 0.030 * (ax / 0.8) ** 2.4, capo)
         # Cabine: para-brisa, teto e vidro de trás. No meio do carro o vidro avança mais
         yt, zt, a1, a2 = c["teto"]
         teto = z - (zt - np.where(y < yt, a1, a2) * (y - yt) ** 2) + 0.040 * (ax / 0.6) ** 2.2
@@ -92,7 +121,7 @@ def criar_forma(c):
             topo = np.where(y > c["cacamba"][0] - 0.2, smin(np.maximum(z - c["cacamba"][1], -0.6), cabine, 0.012), topo)
 
         lado = (ax - meia_largura(y, z)) * np.where(z > 1.02, 0.93, 1.0)
-        frente = (c["frente"] + 0.20 * (ax / 0.85) ** 2.7 + 0.50 * (z - 0.54) ** 2) - y
+        frente = (c["frente"] + 0.20 * (ax / 0.85) ** 2.7 + 0.50 * (z - c.get("bico", 0.54)) ** 2) - y
         fundo = 0.09 if "cacamba" not in c else 0.045
         tras = y - (c["tras"] - fundo * (ax / 0.85) ** 2.6 - 0.16 * np.maximum(z - 0.60, 0) ** 2 - 0.55 * np.maximum(0.50 - z, 0) ** 2)
         baixo = (c["vao_livre"] + 0.20 * np.maximum(-0.36 - y, 0) + 0.24 * np.maximum(y - comprimento - 0.38, 0)) - z
@@ -178,19 +207,20 @@ def montar(c, desenho):
     pecas["farol_projetor"] = (d["projetores"], "projetor", ())
     pecas["lanterna"] = (L.casca(0.003, -0.020) ^ d["lanterna"], "lanterna", (0.003, -0.020))
     pecas["lanterna_led"] = (L.casca(0.0045, 0.001) ^ d["lanterna_led"], "lanterna_led", (0.0045,))
-    pecas["entradas_fundo"] = (fundo ^ d["entradas"], "vao", (-0.050,))
+    pecas["entradas_fundo"] = ((fundo ^ d.get("entradas_fundo", d["entradas"])) - arcos, "vao", (-0.050,))
     pecas["entradas_barras"] = (L.casca(-0.006, -0.040) ^ d["barras"], "preto_brilhante", (-0.006,))
     pecas["metais"] = ((L.casca(0.009, -0.004) ^ d["metais"]) + d["metais_soltos"], "metal", (0.009,))
 
     # --- Frestas entre portas, capô e tampa: a chapa abre e o fundo fica escuro
-    frestas = d["frestas"] - moldura
+    # A linha de cima das portas encosta no teto quase deitada e viraria uma mancha: ali não há fresta
+    frestas = d["frestas"] - moldura - bloco((0, 1.40, 1.55), (1.16, 1.80, 0.50))
     pecas["lataria"] = (chapa - arcos - faixa_arco - d["plastico"] - moldura - bordas - vazados - aberturas - frestas, "pintura", (0, -0.022))
     pecas["frestas"] = ((L.casca(-0.009, -0.021) ^ frestas) - arcos, "vao", (-0.009,))
 
     # --- Dentro da caixa de roda, para não se ver o vazio
     forro = sum((cilindro_x(y, roda_z, c["arco"] + 0.012, 0.44, 1.4) - cilindro_x(y, roda_z, c["arco"], 0.0, 1.4) for y in eixos), Manifold())
     tampa = sum((cilindro_x(y, roda_z, c["arco"] + 0.012, 0.42, 0.44) for y in eixos), Manifold())
-    pecas["caixas_de_roda"] = ((espelhar(forro + tampa) ^ L.nivel(-0.010)).trim_by_plane((0, 0, 1), 0.24), "vao", ())
+    pecas["caixas_de_roda"] = ((espelhar(forro + tampa) ^ L.nivel(-0.010)).trim_by_plane((0, 0, 1), c["vao_livre"] + 0.03), "vao", ())
 
     # Maçaneta: uma alça que acompanha a porta, com uma concha escura atrás
     def alca(y, z):
@@ -216,11 +246,12 @@ def interior(c, L, d):
     """Assoalho, painel, bancos e volante: simples, mas dá para ver pelo vidro."""
     dentro = L.nivel(-0.024)
     y0, y1 = d["cabine_y"]
+    baixar = (0, 0, -d.get("banco_baixo", 0))  # carro baixo, banco baixo
     assoalho = bloco((0, (y0 + y1) / 2, 0.36), (1.62, y1 - y0, 0.10)) ^ dentro
-    painel = Manifold.batch_hull([bloco((0, y0 + 0.16, 0.90), (1.60, 0.40, 0.26), 0.05), bloco((0, y0 + 0.30, 0.98), (1.56, 0.20, 0.08), 0.03)]) ^ dentro
-    console = bloco((0, y0 + 0.75, 0.52), (0.24, 1.0, 0.26), 0.04)
-    portas = L.casca(-0.024, -0.070) ^ (espelhar(bloco((0.9, (y0 + y1) / 2, 0.66), (0.6, y1 - y0 - 0.1, 0.62), 0.02)))
-    tela = bloco((0, y0 + 0.33, 1.045), (0.25, 0.02, 0.14), 0.008)
+    painel = Manifold.batch_hull([bloco((0, y0 + 0.16, 0.90), (1.60, 0.40, 0.26), 0.05), bloco((0, y0 + 0.30, 0.98), (1.56, 0.20, 0.08), 0.03)]).translate(baixar) ^ dentro
+    console = bloco((0, y0 + 0.75, 0.52), (0.24, 1.0, 0.26), 0.04).translate(baixar)
+    portas = L.casca(-0.024, -0.070) ^ (espelhar(bloco((0.9, (y0 + y1) / 2, 0.66), (0.6, y1 - y0 - 0.1, 0.62), 0.02).translate(baixar)))
+    tela = bloco((0, y0 + 0.33, 1.045), (0.25, 0.02, 0.14), 0.008).translate(baixar)
 
     def banco(x, y, largura):
         assento = Manifold.batch_hull([bloco((x, y - 0.22, 0.60), (largura, 0.12, 0.15), 0.05), bloco((x, y + 0.16, 0.56), (largura, 0.12, 0.14), 0.05)])
@@ -231,7 +262,8 @@ def interior(c, L, d):
         return bloco((x, y + 0.455, 1.265), (0.25, 0.09, 0.15), 0.04) + tubo([(x, y + 0.43, 1.12), (x, y + 0.455, 1.24)], 0.035)
 
     f, t = d["bancos_y"]
-    bancos = banco(0.36, f, 0.50) + banco(-0.36, f, 0.50) + cabeca(0.36, f) + cabeca(-0.36, f) + ((banco(0, t, 1.24) + cabeca(0.36, t) + cabeca(-0.36, t)) ^ dentro)
+    bancos = (banco(0.36, f, 0.50) + banco(-0.36, f, 0.50) + cabeca(0.36, f) + cabeca(-0.36, f)).translate(baixar)
+    bancos += (banco(0, t, 1.24) + cabeca(0.36, t) + cabeca(-0.36, t)).translate(baixar) ^ dentro
     volante = CrossSection.circle(0.016, 16).translate((0.182, 0)).revolve(56) + bloco((0, 0, 0.0), (0.15, 0.11, 0.04), 0.018)
     for a in (0, np.pi, np.pi / 2):
         volante += tubo([(np.cos(a) * 0.05, np.sin(a) * 0.05, 0), (np.cos(a) * 0.18, np.sin(a) * 0.18, 0)], 0.014)
@@ -395,7 +427,138 @@ def desenho_picape(c):
     )
 
 
-DESENHOS = {"suv": (SUV, desenho_suv), "picape": (PICAPE, desenho_picape)}
+def desenho_passeio(c):
+    """Hatch, sedã e popular: mesma receita, com os contornos de cada um em TRACOS."""
+    F, T, t = c["frente"], c["tras"], TRACOS[c["entre_eixos"]]
+    na_frente = lambda s: de_frente(s, F - 0.2, F + 0.42)
+    no_farol = lambda s: de_frente(s, F - 0.2, F + 0.37)  # até onde o farol entra pela lateral
+    atras = lambda s: de_frente(s, T - 0.45, T + 0.2)
+
+    frestas = espelhar(de_lado(filete(contorno(t["porta_d"], 0.02), 0.0055) + filete(contorno(t["porta_t"], 0.03), 0.0055)))
+    ty, tz = t["tanque"]
+    frestas += de_lado(filete(faixa(ty, ty + 0.16, tz, tz + 0.15, 0.02), 0.004), -1.4, -0.35)
+    frestas += de_cima(filete(contorno(t["capo"], 0.03), 0.0055), 0.74, 1.08)
+    frestas += atras(filete(contorno(t["tampa"], 0.03), 0.0055))
+    if "tampa_cima" in t:
+        frestas += de_cima(filete(contorno(t["tampa_cima"], 0.03), 0.0055), 0.95, 1.10)
+    a = c["arco"]
+    frestas += espelhar(de_lado(filete(contorno([(-1.1, 0.1), (-a + 0.008, 0.1), (-a + 0.008, 0.52), (-a - 0.10, t["farol_z"]), (-1.1, t["farol_z"])], 0.01), 0.0045)))
+    e = c["entre_eixos"] + a - 0.008
+    frestas += espelhar(de_lado(filete(contorno([(e, 0.1), (4.2, 0.1), (4.2, t["choque_z"]), (e + 0.08, t["choque_z"]), (e, t["choque_z"] - 0.12)], 0.01), 0.0045)))
+
+    farol = espelho_x(contorno(t["farol"], 0.016))
+    led = espelho_x(sum((contorno(p) for p in t["led"]), CrossSection())) ^ farol.offset(-0.008)
+    projetores = espelhar(sum((bloco((x, F + recuo, z), (0.066, 0.05, 0.046), 0.016) for x, recuo, z in t["projetores"]), Manifold()))
+    grade = contorno(t["grade"], 0.03)
+    neblina = espelho_x(contorno(t["neblina"], 0.02))
+    barras = sum((faixa(-0.8, 0.8, z, z + 0.011) for z in t["barras"]), CrossSection())
+    lanterna = espelho_x(contorno(t["lanterna"], 0.016))
+    lanterna_led = espelho_x(sum((contorno(p) for p in t["lanterna_led"]), CrossSection())) ^ lanterna.offset(-0.008)
+
+    # Só a parte de baixo é de plástico; o para-choque é pintado
+    difusor = contorno([(-0.62, 0.1), (0.62, 0.1), (0.56, 0.34), (-0.56, 0.34)], 0.02)
+    saia = contorno([(0.2, 0.05), (c["entre_eixos"] - 0.2, 0.05), (c["entre_eixos"] - 0.2, 0.225), (0.2, 0.225)])
+    labio = faixa(-1.0, 1.0, 0.05, 0.225)
+
+    def extras(L):
+        altura = lambda x, y: altura_em(L.f, x, y)
+        ay = t["antena"]
+        pecas = {"antena": (Manifold.batch_hull([bloco((0, ay, altura(0, ay)), (0.050, 0.15, 0.02), 0.008), bloco((0, ay + 0.08, altura(0, ay + 0.08) + 0.048), (0.014, 0.045, 0.02), 0.006)]), "preto_brilhante")}
+        if "aerofolio" in t:
+            yf, zf = t["aerofolio"]
+            borda = [(x, yf - 0.10 * x * x, zf - 0.085 * x * x) for x in np.linspace(-0.52, 0.52, 9)]
+            raiz = [(x, yf - 0.20, altura(x, yf - 0.20) - 0.012) for x in np.linspace(-0.52, 0.52, 9)]
+            pecas["aerofolio"] = (Manifold.batch_hull([bloco(p, (0.03, 0.03, 0.018), 0.007) for p in borda + raiz]), "pintura")
+        return pecas
+
+    ry, rz = t["retrovisor"]
+    larga = c["vidro_inclina"][0]
+    return dict(
+        moldura=contorno(t["moldura"], 0.035), janelas_frente=[contorno(t["jd"], 0.022)], janelas_tras=[contorno(j, 0.022) for j in t["jt"]],
+        parabrisa=contorno(t["parabrisa"], 0.04), parabrisa_y=(0.0, 1.55), vigia=contorno(t["vigia"], 0.045), vigia_y=t["vigia_y"],
+        borda_arco=0.0, plastico=na_frente(labio) + atras(labio + difusor) + espelhar(de_lado(saia)),
+        farol=no_farol(farol), farol_miolo=no_farol(farol.offset(-0.007)), led=no_farol(led), projetores=projetores,
+        entradas=na_frente(grade + neblina), entradas_fundo=na_frente((grade + neblina).offset(0.06)),  # sobra em volta: não se vê o vazio de lado
+        barras=na_frente(barras ^ grade), pretos=na_frente(contorno(t["friso"], 0.010)),
+        lanterna=de_frente(lanterna, T - t["lanterna_fundo"], T + 0.2), lanterna_led=de_frente(lanterna_led, T - t["lanterna_fundo"] + 0.02, T + 0.2),
+        metais=na_frente(contorno(t["cromado"])), metais_soltos=Manifold(), frestas=frestas, macanetas=t["macanetas"],
+        retrovisor=Manifold.batch_hull([bloco((larga + 0.115, ry, rz), (0.15, 0.08, 0.085), 0.034), bloco((larga + 0.145, ry + 0.06, rz + 0.008), (0.18, 0.07, 0.108), 0.032)]),
+        retrovisor_base=Manifold.batch_hull([bloco((larga - 0.02, ry + 0.04, rz - 0.045), (0.05, 0.10, 0.03), 0.012), bloco((larga + 0.09, ry + 0.04, rz - 0.030), (0.06, 0.08, 0.03), 0.012)]),
+        espelho=bloco((larga + 0.145, ry + 0.097, rz + 0.008), (0.148, 0.006, 0.082), 0.0025),
+        placas=bloco((0, F - 0.004, t["placa_z"][0]), (0.40, 0.012, 0.13), 0.004) + bloco((0, T + 0.002, t["placa_z"][1]), (0.40, 0.012, 0.13), 0.004),
+        extras=extras, **t["cabine"],
+    )
+
+
+# Contornos de cada carro de passeio, achados pelo entre-eixos. Vista de lado: (y, z); de frente: (x, z)
+TRACOS = {
+    HATCH["entre_eixos"]: dict(
+        moldura=[(0.46, 0.945), (1.20, 1.350), (1.62, 1.388), (2.12, 1.370), (2.42, 1.315), (2.66, 1.165), (2.60, 1.030), (2.36, 0.985)],
+        jd=[(0.70, 0.968), (1.23, 1.318), (1.560, 1.354), (1.585, 0.978)],
+        jt=[[(1.660, 0.980), (1.650, 1.356), (2.10, 1.337), (2.300, 1.292), (2.310, 1.003)], [(2.378, 1.020), (2.375, 1.262), (2.455, 1.228), (2.560, 1.155), (2.525, 1.045)]],
+        porta_d=[(0.47, 0.32), (0.44, 0.66), (0.47, 0.96), (1.18, 1.39), (1.620, 1.440), (1.620, 0.32)],
+        porta_t=[(1.620, 0.32), (1.620, 1.440), (2.18, 1.42), (2.36, 0.97), (2.32, 0.80), (2.22, 0.66), (2.13, 0.32)],
+        tanque=(2.62, 0.77), capo=[(-0.69, 0.32), (-0.60, -0.54), (-0.42, -0.70), (0.42, -0.70), (0.60, -0.54), (0.69, 0.32)],
+        tampa=[(-0.52, 0.56), (0.52, 0.56), (0.62, 0.95), (0.56, 1.375), (-0.56, 1.375), (-0.62, 0.95)],
+        parabrisa=[(-0.70, 1.000), (0.70, 1.000), (0.575, 1.368), (-0.575, 1.368)], vigia=[(-0.59, 1.010), (0.59, 1.010), (0.49, 1.310), (-0.49, 1.310)], vigia_y=(2.45, 3.4),
+        farol=[(0.40, 0.700), (0.58, 0.665), (0.90, 0.725), (0.90, 0.835), (0.62, 0.785), (0.40, 0.752)], farol_z=0.715, choque_z=0.70,
+        led=[[(0.42, 0.744), (0.62, 0.778), (0.90, 0.828), (0.90, 0.812), (0.62, 0.762), (0.42, 0.729)], [(0.56, 0.678), (0.58, 0.676), (0.80, 0.717), (0.80, 0.727)]],
+        projetores=[(0.535, 0.130, 0.715), (0.635, 0.165, 0.728)],
+        grade=[(-0.46, 0.335), (0.46, 0.335), (0.57, 0.430), (0.40, 0.600), (-0.40, 0.600), (-0.57, 0.430)], barras=(0.385, 0.430, 0.475, 0.520, 0.565),
+        neblina=[(0.665, 0.360), (0.79, 0.385), (0.79, 0.500), (0.70, 0.515)], friso=[(-0.388, 0.705), (0.388, 0.705), (0.388, 0.745), (-0.388, 0.745)],
+        cromado=[(-0.386, 0.724), (0.386, 0.724), (0.386, 0.733), (-0.386, 0.733)],
+        lanterna=[(0.47, 0.790), (0.93, 0.770), (0.93, 0.940), (0.62, 0.930), (0.50, 0.880)], lanterna_fundo=0.26,
+        lanterna_led=[[(0.49, 0.862), (0.62, 0.910), (0.93, 0.920), (0.93, 0.905), (0.63, 0.895), (0.51, 0.850)], [(0.60, 0.800), (0.93, 0.788), (0.93, 0.801), (0.60, 0.813)]],
+        antena=2.38, aerofolio=(2.79, 1.368), macanetas=((1.35, 0.775), (2.07, 0.790)), retrovisor=(0.66, 1.000), placa_z=(0.465, 0.660),
+        cabine=dict(cabine_y=(0.42, 2.66), bancos_y=(1.44, 2.12), volante=(0.36, 1.00, 0.890), banco_baixo=0.095),
+    ),
+    SEDA["entre_eixos"]: dict(
+        moldura=[(0.54, 0.935), (1.33, 1.333), (1.74, 1.374), (2.25, 1.352), (2.62, 1.268), (2.92, 1.105), (2.84, 1.000), (2.50, 0.975)],
+        jd=[(0.80, 0.958), (1.37, 1.305), (1.680, 1.340), (1.705, 0.968)],
+        jt=[[(1.780, 0.970), (1.770, 1.341), (2.22, 1.321), (2.470, 1.262), (2.495, 0.995)], [(2.562, 1.012), (2.545, 1.232), (2.68, 1.175), (2.815, 1.085), (2.760, 1.025)]],
+        porta_d=[(0.55, 0.31), (0.52, 0.65), (0.55, 0.95), (1.31, 1.37), (1.742, 1.425), (1.742, 0.31)],
+        porta_t=[(1.742, 0.31), (1.742, 1.425), (2.30, 1.395), (2.525, 1.27), (2.555, 0.96), (2.50, 0.80), (2.36, 0.68), (2.26, 0.31)],
+        tanque=(2.86, 0.77), capo=[(-0.70, 0.38), (-0.63, -0.60), (-0.44, -0.77), (0.44, -0.77), (0.63, -0.60), (0.70, 0.38)],
+        tampa=[(-0.45, 0.56), (0.45, 0.56), (0.62, 0.78), (0.62, 1.20), (-0.62, 1.20), (-0.62, 0.78)],
+        tampa_cima=[(-0.62, 3.155), (0.62, 3.155), (0.62, 4.0), (-0.62, 4.0)],
+        parabrisa=[(-0.71, 0.990), (0.71, 0.990), (0.58, 1.352), (-0.58, 1.352)], vigia=[(-0.62, 1.062), (0.62, 1.062), (0.51, 1.325), (-0.51, 1.325)], vigia_y=(2.35, 3.20),
+        farol=[(0.36, 0.690), (0.60, 0.660), (0.92, 0.705), (0.92, 0.790), (0.62, 0.750), (0.36, 0.722)], farol_z=0.690, choque_z=0.70,
+        led=[[(0.37, 0.716), (0.62, 0.743), (0.92, 0.783), (0.92, 0.769), (0.62, 0.729), (0.37, 0.702)], [(0.66, 0.678), (0.675, 0.680), (0.71, 0.722), (0.695, 0.720)]],
+        projetores=[(0.515, 0.110, 0.695), (0.610, 0.145, 0.700)],
+        grade=[(-0.36, 0.315), (0.36, 0.315), (0.60, 0.350), (0.50, 0.590), (-0.50, 0.590), (-0.60, 0.350)], barras=(0.355, 0.395, 0.435, 0.475, 0.515, 0.555),
+        neblina=[(0.700, 0.330), (0.82, 0.350), (0.80, 0.520), (0.755, 0.530)], friso=[(-0.348, 0.690), (0.348, 0.690), (0.348, 0.722), (-0.348, 0.722)],
+        cromado=[(-0.346, 0.700), (0.346, 0.700), (0.346, 0.712), (-0.346, 0.712)],
+        lanterna=[(0.42, 0.845), (0.95, 0.800), (0.95, 0.940), (0.62, 0.935), (0.42, 0.905)], lanterna_fundo=0.32,
+        lanterna_led=[[(0.43, 0.893), (0.62, 0.920), (0.95, 0.925), (0.95, 0.911), (0.62, 0.906), (0.43, 0.879)], [(0.55, 0.845), (0.95, 0.812), (0.95, 0.824), (0.55, 0.857)]],
+        antena=2.32, macanetas=((1.46, 0.770), (2.20, 0.785)), retrovisor=(0.76, 0.990), placa_z=(0.450, 0.700),
+        cabine=dict(cabine_y=(0.50, 2.95), bancos_y=(1.52, 2.34), volante=(0.36, 1.08, 0.880), banco_baixo=0.105),
+    ),
+    POPULAR["entre_eixos"]: dict(
+        moldura=[(0.37, 0.975), (0.97, 1.390), (1.42, 1.436), (1.94, 1.424), (2.16, 1.395), (2.27, 1.300), (2.25, 1.075), (2.10, 1.020)],
+        jd=[(0.58, 1.000), (1.01, 1.362), (1.375, 1.404), (1.400, 1.008)],
+        jt=[[(1.470, 1.010), (1.460, 1.405), (1.92, 1.392), (2.095, 1.362), (2.180, 1.280), (2.165, 1.085), (2.080, 1.042)]],
+        porta_d=[(0.38, 0.33), (0.35, 0.68), (0.38, 0.99), (0.96, 1.43), (1.435, 1.485), (1.435, 0.33)],
+        porta_t=[(1.435, 0.33), (1.435, 1.485), (2.05, 1.465), (2.200, 1.03), (2.150, 0.80), (2.01, 0.65), (1.92, 0.33)],
+        tanque=(2.36, 0.80), capo=[(-0.65, 0.25), (-0.58, -0.44), (-0.40, -0.59), (0.40, -0.59), (0.58, -0.44), (0.65, 0.25)],
+        tampa=[(-0.50, 0.55), (0.50, 0.55), (0.58, 0.98), (0.55, 1.430), (-0.55, 1.430), (-0.58, 0.98)],
+        parabrisa=[(-0.655, 1.035), (0.655, 1.035), (0.56, 1.405), (-0.56, 1.405)], vigia=[(-0.56, 1.045), (0.56, 1.045), (0.50, 1.360), (-0.50, 1.360)], vigia_y=(2.25, 3.1),
+        farol=[(0.42, 0.690), (0.60, 0.660), (0.86, 0.690), (0.86, 0.860), (0.66, 0.860), (0.46, 0.815)], farol_z=0.690, choque_z=0.66,
+        led=[[(0.45, 0.700), (0.60, 0.675), (0.86, 0.705), (0.86, 0.720), (0.60, 0.690), (0.462, 0.713)]],
+        projetores=[(0.560, 0.125, 0.765), (0.660, 0.165, 0.775)],
+        grade=[(-0.44, 0.350), (0.44, 0.350), (0.50, 0.450), (0.46, 0.570), (-0.46, 0.570), (-0.50, 0.450)], barras=(0.400, 0.450, 0.500),
+        neblina=[(0.610, 0.390), (0.72, 0.400), (0.72, 0.500), (0.62, 0.500)], friso=[(-0.42, 0.715), (0.42, 0.715), (0.45, 0.775), (-0.45, 0.775)],
+        cromado=[(-0.40, 0.740), (0.40, 0.740), (0.405, 0.750), (-0.405, 0.750)],
+        lanterna=[(0.60, 0.720), (0.88, 0.720), (0.88, 1.080), (0.68, 1.080), (0.63, 0.900)], lanterna_fundo=0.20,
+        lanterna_led=[[(0.66, 0.750), (0.675, 0.750), (0.715, 1.055), (0.700, 1.055)], [(0.72, 0.890), (0.88, 0.890), (0.88, 0.903), (0.72, 0.903)]],
+        antena=2.16, aerofolio=(2.56, 1.442), macanetas=((1.17, 0.800), (1.90, 0.815)), retrovisor=(0.55, 1.030), placa_z=(0.460, 0.660),
+        cabine=dict(cabine_y=(0.34, 2.38), bancos_y=(1.26, 1.86), volante=(0.36, 0.83, 0.925), banco_baixo=0.060),
+    ),
+}
+
+DESENHOS = {
+    "suv": (SUV, desenho_suv), "picape": (PICAPE, desenho_picape),
+    "hatch": (HATCH, desenho_passeio), "seda": (SEDA, desenho_passeio), "popular": (POPULAR, desenho_passeio),
+}
 
 if __name__ == "__main__":
     nome, destino = sys.argv[1], sys.argv[2]

@@ -4,7 +4,7 @@ import { criar, porId } from "./dom.js";
 import { criarLinkDoPedido, criarPassoDasFotos } from "./envio.js";
 import { linkWhatsapp, milhar } from "./formato.js";
 import { ligarFotos } from "./fotos.js";
-import { carroEscolhido, ligarVeiculos } from "./veiculos.js";
+import { carroEscolhido, ligarVeiculos, sugerirVeiculos } from "./veiculos.js";
 
 const formulario = porId("formulario");
 const servicos = [...formulario.elements.servico];
@@ -72,6 +72,19 @@ function ligarCampos(conferidos) {
     opcao.addEventListener("change", () => { porId("campo-feito").hidden = formulario.elements.mexido.value !== "Sim"; });
   }
   servicos.forEach((s) => s.addEventListener("change", () => porId("erro-servicos").hidden || conferirServicos()));
+}
+
+/* Qual serviço cada escolha da garagem pede */
+const SERVICO_DE = { cor: "Pintura", acabamento: "Pintura", pelicula: "Insulfilm", peliculaFrente: "Insulfilm" };
+
+/** Leva a garagem para o formulário: sugere o modelo do carro e marca os serviços.
+    mexidos: os campos que a pessoa mudou. Só marca, nunca desmarca o que ela já escolheu. */
+export function aproveitarEscolhas(tipo, mexidos) {
+  sugerirVeiculos(tipo);
+  for (const servico of servicos) {
+    if ([...mexidos].some((campo) => SERVICO_DE[campo] === servico.value)) servico.checked = true;
+  }
+  if (servicos.some((s) => s.checked)) porId("erro-servicos").hidden = true;
 }
 
 export function ligarOrcamento(oficina) {

@@ -1,7 +1,7 @@
 """
-RODAS: gera rodas.glb, com cinco modelos e o conjunto de freio.
+RODAS: gera um arquivo para cada um dos cinco modelos e um para o freio.
 
-    python rodas.py rodas.glb
+    python rodas.py pasta_de_saida
 
 Cada roda é feita com raio 1, deitada no eixo x (a face de fora aponta para +x). O site
 estica para o aro escolhido. Ela sai em duas peças: o "corpo", que recebe a cor, e a
@@ -90,16 +90,17 @@ def deitar(m):
 
 
 if __name__ == "__main__":
-    pecas = {}
+    pasta = sys.argv[1]
     concavidade = {"original": 0.10, "turbina": 0.13, "raios": 0.20, "palito": 0.16, "fechada": 0.04}
     for nome, desenho in desenhos().items():
         corpo, face, parafusos = montar_roda(desenho, concavidade[nome])
-        pecas[f"{nome}_corpo"] = (deitar(corpo), "roda", ())
-        pecas[f"{nome}_face"] = (deitar(face), "roda_face", ())
-        pecas[f"{nome}_parafusos"] = (deitar(parafusos), "metal", ())
+        exportar({
+            f"{nome}_corpo": (deitar(corpo), "roda", ()),
+            f"{nome}_face": (deitar(face), "roda_face", ()),
+            f"{nome}_parafusos": (deitar(parafusos), "metal", ()),
+        }, f"{pasta}/roda_{nome}.glb")
     # Freio em metros de verdade: não muda com o aro
     disco = Manifold.cylinder(0.022, 0.138, 0.138, 64) - Manifold.cylinder(0.1, 0.055, 0.055, 32).translate((0, 0, -0.03))
     pinca = (CrossSection.circle(0.150, 64) - CrossSection.circle(0.088, 64)) ^ contorno([(0, 0), polar(0.3, 148), polar(0.3, 180), polar(0.3, 212)])
-    pecas["freio_disco"] = (deitar(disco), "disco", ())
-    pecas["freio_pinca"] = (deitar(pinca.offset(-0.006).offset(0.006).extrude(0.075).translate((0, 0, -0.026))), "pinca", ())
-    exportar(pecas, sys.argv[1])
+    pinca = pinca.offset(-0.006).offset(0.006).extrude(0.075).translate((0, 0, -0.026))
+    exportar({"freio_disco": (deitar(disco), "disco", ()), "freio_pinca": (deitar(pinca), "pinca", ())}, f"{pasta}/freio.glb")

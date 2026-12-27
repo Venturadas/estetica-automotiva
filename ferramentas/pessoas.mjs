@@ -21,7 +21,9 @@ for (const material of raiz.listMaterials()) {
 }
 await documento.transform(
   weld(), simplify({ simplifier: MeshoptSimplifier, ratio: Number(resto), error: 0.004 }), prune(), dedup({ keepUniqueNames: true }),
-  textureCompress({ encoder: sharp, targetFormat: "webp", quality: 82 }),
+  // O rosto fica nítido; roupa e fios de cabelo aguentam metade do tamanho
+  textureCompress({ encoder: sharp, targetFormat: "webp", quality: 80, pattern: /head/ }),
+  textureCompress({ encoder: sharp, targetFormat: "webp", quality: 78, resize: [256, 256], pattern: /body|opacity/ }),
   meshopt({ encoder: MeshoptEncoder, level: "medium" }),
 );
 await io.write(saida, documento);

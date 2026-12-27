@@ -27,7 +27,7 @@ export function criarCamera(tela, areaLivre, { aoMexer }) {
   let carro = { frente: 0.83, tras: -3.37, cabeca: new Vector3() };
   let dentro = 0, metaDentro = 0;               // 0 = fora, 1 = no banco
   const olhar = { giro: 0, alto: 0 }, metaOlhar = { giro: 0, alto: 0 };
-  let categoria = "carro", tocou = false;
+  let categoria = "carro", tocou = false, vitrine = 0; // vitrine: quanto já girou sozinho
   const area = { x: 0.5, y: 0.5, l: 1, a: 1 };   // área livre, em frações da tela
 
   /* ---------- Dedo e mouse ---------- */
@@ -133,7 +133,6 @@ export function criarCamera(tela, areaLivre, { aoMexer }) {
       meta.giro = agora.giro + Math.atan2(Math.sin(destino - agora.giro), Math.cos(destino - agora.giro));
       meta.alto = v.alto * GRAU;
       meta.zoom = 1;
-      tocou = nova !== "carro";
     },
     entrar(sim) {
       metaDentro = sim ? 1 : 0;
@@ -142,8 +141,9 @@ export function criarCamera(tela, areaLivre, { aoMexer }) {
     },
     /* Devolve true enquanto ainda há movimento */
     passo(segundos, calmo) {
-      // Vitrine: gira devagar até a pessoa tocar
-      if (!tocou && !calmo && !metaDentro) meta.giro += segundos * 0.12;
+      // Vitrine: no começo dá uma volta devagar. Um toque encerra; depois disso, só a pessoa gira
+      const passeando = !tocou && !calmo && !metaDentro && categoria === "carro" && vitrine < Math.PI * 2;
+      if (passeando) { vitrine += segundos * 0.16; meta.giro += segundos * 0.16; }
       const k = calmo ? 1 : 1 - Math.exp(-segundos * 5.2), rapido = calmo ? 1 : 1 - Math.exp(-segundos * 11);
       let falta = 0;
       const ir = (o, m, campo, passo) => { const d = m[campo] - o[campo]; falta = Math.max(falta, Math.abs(d)); o[campo] += d * passo; };
@@ -155,7 +155,7 @@ export function criarCamera(tela, areaLivre, { aoMexer }) {
       dentro += (metaDentro - dentro) * k;
       if (Math.abs(metaDentro - dentro) < 0.002) dentro = metaDentro;
       posicionar();
-      return falta > 0.0006 || (!tocou && !calmo);
+      return falta > 0.0006 || passeando;
     },
   };
 }
